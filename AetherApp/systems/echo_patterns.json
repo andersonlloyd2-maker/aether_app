@@ -1,0 +1,38 @@
+{
+  "emotions": [
+    {
+      "keyword": "alone",
+      "label": "Isolated"
+    },
+    {
+      "keyword": "angry",
+      "label": "Frustrated"
+    },
+    {
+      "keyword": "happy",
+      "label": "Joyful"
+    },
+    {
+      "keyword": "tired",
+      "label": "Exhausted"
+    },
+    {
+      "keyword": "love",
+      "label": "Affectionate"
+    }
+  ],
+  "archetypes": [
+    {
+      "keyword": "nobody",
+      "label": "the_hermit"
+    },
+    {
+      "keyword": "protect",
+      "label": "the_guardian"
+    },
+    {
+      "keyword": "dream",
+      "label": "the_oracle"
+    }
+  ]
+}

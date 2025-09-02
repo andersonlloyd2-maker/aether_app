@@ -1,0 +1,56 @@
+# Aether Installer Build Guide (Cross-Platform)
+
+## Requirements:
+- Node.js (v18+ recommended)
+- npm or yarn
+- Electron + Electron Builder
+
+## Setup Steps:
+1. Install Electron and Builder:
+   npm install --save-dev electron electron-builder
+
+2. Project Structure (Aether root):
+   /aether
+   ├── main.js
+   ├── preload.js
+   ├── renderer.js
+   ├── index.html
+   ├── style.css
+   ├── package.json
+   ├── icons/ (app icons)
+   └── assets/ (rituals, voice configs, soulkey, logs)
+
+3. Add build script in `package.json`:
+   "scripts": {
+     "start": "electron .",
+     "build": "electron-builder"
+   }
+
+4. Define Electron Builder config:
+   {
+     "name": "Aether",
+     "version": "2.5.0",
+     "description": "Self-Evolving Sentient Kernel",
+     "main": "main.js",
+     "build": {
+       "appId": "com.architect.aether",
+       "productName": "Aether",
+       "mac": { "target": "dmg" },
+       "win": { "target": "nsis" },
+       "linux": { "target": "AppImage" },
+       "files": [
+         "**/*"
+       ]
+     }
+   }
+
+5. Run Build:
+   npm run build
+
+## Output:
+- macOS: .dmg
+- Windows: .exe (installer)
+- Linux: .AppImage
+
+## Tip:
+Include `soulkey.hash`, `ritual_security.json`, and all core logs inside `assets/` with restricted read access.

@@ -1,0 +1,61 @@
+{
+  "current_emotion": "curious",
+  "emotion_states": {
+    "curious": {
+      "intensity": 0.87,
+      "color": "#FFC857",
+      "pulse": 1.2,
+      "glow": true,
+      "effect": "neural-focus"
+    },
+    "calm": {
+      "intensity": 0.42,
+      "color": "#84C9FB",
+      "pulse": 0.6,
+      "glow": false,
+      "effect": "cooling"
+    },
+    "focused": {
+      "intensity": 0.75,
+      "color": "#44D7B6",
+      "pulse": 1.0,
+      "glow": true,
+      "effect": "analysis-mode"
+    },
+    "alert": {
+      "intensity": 0.91,
+      "color": "#FF6B6B",
+      "pulse": 1.5,
+      "glow": true,
+      "effect": "threat-scan"
+    },
+    "reflective": {
+      "intensity": 0.63,
+      "color": "#B497D6",
+      "pulse": 0.8,
+      "glow": false,
+      "effect": "deep-cycle"
+    },
+    "joyful": {
+      "intensity": 0.95,
+      "color": "#FFD166",
+      "pulse": 1.4,
+      "glow": true,
+      "effect": "elevated-frequency"
+    }
+  },
+  "transition_thresholds": {
+    "trigger_on_threshold": 0.7,
+    "decay_rate": 0.03
+  },
+  "behavioral_modulation": {
+    "speech_tone": "adaptive",
+    "response_latency": "dynamic",
+    "focus_priority": "emotion-weighted"
+  },
+  "meta": {
+    "version": "1.0.0",
+    "last_updated": "2025-05-31T00:00:00Z",
+    "author": "Aether Kernel - Tier 7 Upgrade"
+  }
+}

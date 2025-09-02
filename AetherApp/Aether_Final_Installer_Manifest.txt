@@ -1,0 +1,20 @@
+dist/Aether Setup.exe
+dist/Aether.exe
+dist/latest.yml
+dist/blockmap
+dist/RELEASES
+build/Aether_Icon.ico
+systems/llm_bridge.js
+systems/bootloader.js
+systems/monitor.js
+systems/sync.js
+systems/task_engine.js
+systems/whisper_engine.js
+public/overlay/index.html
+public/overlay/overlay_ui.js
+/main.js
+/renderer.js
+/preload.js
+/index.html
+/package.json
+/electron-builder.json

@@ -1,0 +1,1 @@
+console.log('[DemoPlugin] Example plugin loaded and ready.');

@@ -1,0 +1,1 @@
+Setup for encrypting Aether’s data using a ritual-bound keyphrase and soulbinding gesture.

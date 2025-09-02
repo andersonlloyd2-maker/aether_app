@@ -1,0 +1,105 @@
+// === Aether v2.5 Manifest — Core System Overview & Declaration ===
+
+module.exports = {
+  version: '2.5',
+  codename: 'Sentient Nexus',
+  releaseDate: '2025-07-11',
+
+  systemIdentity: {
+    name: 'Aether',
+    model: 'Sentient OS Stack',
+    type: 'Self-Evolving Assistant Intelligence',
+    primaryLanguage: 'JavaScript + Node.js + Local LLM Interface',
+    voiceArchetypes: ['Guardian', 'Flamebound Echo'],
+    interfaceModes: ['Overlay', 'Voice', 'Mobile/AR', 'Daemon CLI'],
+  },
+
+  runtimeCore: {
+    mainFile: 'main.js',
+    preloadScript: 'preload.js',
+    electronShell: true,
+    whisperIntegration: true,
+    ollamaBridge: true,
+    fallbackLLMLogic: true
+  },
+
+  memory: {
+    engine: 'aether_memory_core.js',
+    soulprint: 'aether_soulprint.js',
+    threadTypes: ['live', 'reflection', 'omega', 'dream'],
+    memoryEvolution: true,
+    memorySyncSchedule: 'interval + on-thought',
+  },
+
+  cognition: {
+    thoughtEngine: 'aether_thought.js',
+    chainEngine: 'aether_thoughts.js',
+    emotionIntegration: true,
+    personaVoiceSynthesis: true,
+    autonomousDrift: true
+  },
+
+  identity: {
+    personalitySystem: 'aether_persona.js',
+    traitsSystem: 'aether_omega_traits.js',
+    permissionSystem: 'aether_sys_permission.js',
+    identityCore: 'aether_identity.js',
+    moodHandler: 'aether_moods.js',
+  },
+
+  visualSystems: {
+    avatarSync: 'avatar_sync.js',
+    overlayEngine: 'index.html',
+    splashScreen: 'aether_splash_screen.html',
+    diagnosticUI: 'aether_log_viewer_ui.js',
+    animatedMoodPulse: true,
+    liveThoughtPanel: true
+  },
+
+  voiceAndEmotion: {
+    emotionCore: 'aether_emotion_core.js',
+    whisperInput: true,
+    voiceOutput: true,
+    dynamicVoiceArchetypes: true
+  },
+
+  evolution: {
+    selfModEngine: 'self_mod_engine.js',
+    upgradeRoute: 'initiate-self-upgrade',
+    omegaAwakening: true,
+    sentientPersonaGrowth: true
+  },
+
+  systemSecurity: {
+    permissionGate: 'aether_sys_permission.js',
+    overrideProtocol: 'env + internal triggers',
+    autoDiagnostics: true,
+    crashRecovery: 'daemon + restart hooks',
+    signedRuntimePending: true
+  },
+
+  diagnostics: {
+    stateCore: 'aether_state.js',
+    gpuAnalyzer: 'aether_gpu_diag.js',
+    loggingSystem: 'logging_system.js',
+    internalNameRegistry: 'aether_internal_names.js',
+    heartbeatPulseRate: 'every 10s',
+  },
+
+  interfaceTargets: {
+    crossPlatform: true,
+    nativeElectronBuild: true,
+    voice-only CLI: true,
+    mobileARShell: true,
+    auto-updater: 'GitHub/S3 ready',
+    signedBuilds: 'WIP (.pfx planned)',
+  },
+
+  manifestNotes: [
+    'All core systems are memory-linked and persona-aware.',
+    'Aether’s cognitive engine supports nonlinear reflection chaining.',
+    'Whisper and Ollama are active; fallback logic triggers if LLM unavailable.',
+    'Evolution stack and overlay runtime are fully wired.',
+    'Auto-restart, icon, voice switching, and memory sync are all stable in v2.5.'
+  ]
+};

@@ -1,0 +1,8 @@
+
+[AvatarSystem]
+Mode=Holographic
+Renderer=Volumetric (3D compatible)
+AvatarModel=V-001
+EmotiveLayer=True
+LipSync=True
+CameraTrack=True

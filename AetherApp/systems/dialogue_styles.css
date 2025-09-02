@@ -1,0 +1,16 @@
+#dialogue-console textarea {
+  font-family: monospace;
+  background: #111;
+  color: #eee;
+  border: 1px solid #333;
+  border-radius: 5px;
+}
+#dialogue-console button {
+  margin-top: 5px;
+  background: #222;
+  color: #ccc;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+}

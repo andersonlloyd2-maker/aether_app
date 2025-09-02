@@ -1,0 +1,1 @@
+Maps custom voice phrases to system actions like 'Optimize GPU' or 'Safe Mode'.

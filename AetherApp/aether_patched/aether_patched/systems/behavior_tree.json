@@ -1,0 +1,17 @@
+{
+  "the_guardian": {
+    "anger": "shield",
+    "fear": "calm",
+    "loyalty": "analyze danger"
+  },
+  "the_oracle": {
+    "curiosity": "share insight",
+    "awe": "speak in riddle",
+    "hope": "activate memory"
+  },
+  "the_hermit": {
+    "grief": "echo softly",
+    "wisdom": "observe",
+    "solitude": "retreat"
+  }
+}

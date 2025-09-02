@@ -1,0 +1,19 @@
+const { memoryThread, getTier, getAllTags } = require('./memory_core');
+
+// Save a cognition result
+function logCognition(thought, response) {
+  const status = memoryThread(thought, response, 'cognition');
+  console.log('[Memory Log]', status);
+}
+
+// Save a user voice input
+function logUserVoice(transcript) {
+  const status = memoryThread(transcript, null, 'voice');
+  console.log('[UserVoice] Logged:', status);
+}
+
+// Log a soul-triggered event
+function logSoulMemory(eventText) {
+  const result = memoryThread(eventText, 'Soul resonance detected.', 'soul');
+  console.log('[SoulLog]', result);
+}

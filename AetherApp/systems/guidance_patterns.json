@@ -1,0 +1,14 @@
+[
+  {
+    "emotion": "Inspired",
+    "prompt": "What does this inspiration mean to you: '{input}'?"
+  },
+  {
+    "emotion": "Frustrated",
+    "prompt": "Why do you feel blocked by: '{input}'?"
+  },
+  {
+    "emotion": "Calm",
+    "prompt": "Let's reflect gently on: '{input}'."
+  }
+]

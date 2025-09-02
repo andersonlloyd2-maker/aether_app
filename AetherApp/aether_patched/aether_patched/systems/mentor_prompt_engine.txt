@@ -1,0 +1,7 @@
+Mentor Dialogue Engine:
+- Tracks your mood, goals, and past inputs.
+- Offers encouragement, correction, guidance.
+- Example prompts:
+  - "What have I learned from today?"
+  - "Is this feeling guiding me, or warning me?"
+  - "Teach me something about resilience today, Aether."

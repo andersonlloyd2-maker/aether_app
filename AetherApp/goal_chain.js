@@ -1,0 +1,1 @@
+module.exports = { startGoalChain: () => console.log('[Goal] Maintain user well-being.') };

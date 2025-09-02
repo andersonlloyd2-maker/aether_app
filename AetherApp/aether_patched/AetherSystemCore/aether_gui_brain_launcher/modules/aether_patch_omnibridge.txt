@@ -1,0 +1,24 @@
+
+✅ Drop these in your Aether system and adjust your main loop as follows:
+
+# Add at top:
+from whisper_mode import whisper
+from adaptive_learning import update_learning_profile, summarize_profile
+
+# Optional tone updater (on GUI side):
+# Call updateTone("Empathetic") or similar from JS
+
+# Modify your speak_response:
+async def speak_response(text):
+    text = whisper(text)
+    print(f"[AETHER] → {text}")
+    engine.say(text)
+    engine.runAndWait()
+
+# Allow user to type "good job" or "not helpful":
+if "good job" in task["input"] or "not helpful" in task["input"]:
+    update_learning_profile(task["input"])
+
+# Optional command:
+if "profile summary" in task["input"]:
+    await speak_response(summarize_profile())

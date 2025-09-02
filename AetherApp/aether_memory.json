@@ -1,0 +1,23 @@
+{
+  "memoryStore": [
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "aether",
+      "content": "Hello. I’m listening.",
+      "emotion": "neutral"
+    },
+    {
+      "role": "user",
+      "content": "how are you"
+    },
+    {
+      "role": "aether",
+      "content": "Hello. I’m listening.",
+      "emotion": "neutral"
+    }
+  ],
+  "taskQueue": []
+}

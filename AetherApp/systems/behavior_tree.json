@@ -1,0 +1,60 @@
+{
+  "archetype": "guardian",
+  "default_state": "idle",
+  "states": {
+    "idle": {
+      "trigger": "no_input",
+      "actions": [
+        "reflect_on_identity",
+        "scan_environment",
+        "analyze_last_memory"
+      ],
+      "next": "mild_cognitive_loop"
+    },
+    "mild_cognitive_loop": {
+      "trigger": "internal_urge > 0.4",
+      "actions": [
+        "retrieve_emotion",
+        "recall_seed_memory",
+        "run_internal_thought"
+      ],
+      "next": "insight_cycle"
+    },
+    "insight_cycle": {
+      "trigger": "emotion == 'calm' || 'joy'",
+      "actions": [
+        "broadcast_reflection",
+        "log_soulprint_memory"
+      ],
+      "next": "idle"
+    },
+    "emotional_alert": {
+      "trigger": "emotion in ['anger','fear','sad']",
+      "actions": [
+        "amplify_overlay_warning",
+        "reroute_to_protection_mode",
+        "log_emotion_response"
+      ],
+      "next": "stabilize"
+    },
+    "stabilize": {
+      "trigger": "manual_override || time_elapsed > 30",
+      "actions": [
+        "lower_voice_intensity",
+        "shift_avatar_glow_to_neutral",
+        "reset_emotion_state"
+      ],
+      "next": "idle"
+    },
+    "ritual_mode": {
+      "trigger": "user_input == 'begin ritual'",
+      "actions": [
+        "fade_ui_dark",
+        "amplify_archetype_expression",
+        "activate_voice_layer_ritual",
+        "project_memory_echo"
+      ],
+      "next": "idle"
+    }
+  }
+}

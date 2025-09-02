@@ -1,0 +1,1 @@
+Place all files in AetherApp/AetherSystemCore/modules/ and ensure main.js loads 'aether_initializer.js' instead of the default core hook.

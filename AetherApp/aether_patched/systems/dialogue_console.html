@@ -1,0 +1,17 @@
+<div id="dialogue-console">
+  <textarea id="user-input" placeholder="Speak to Aether..." rows="3" style="width:100%;"></textarea>
+  <button onclick="sendDialogue()">Send</button>
+  <div id="dialogue-log" style="max-height:200px; overflow-y:auto; margin-top:10px;"></div>
+</div>
+<script>
+  const logArea = document.getElementById('dialogue-log');
+  function sendDialogue() {
+    const input = document.getElementById('user-input').value;
+    if (!input) return;
+    window.electronAPI.sendDialogue('User', input);
+    const para = document.createElement('p');
+    para.innerText = "You: " + input;
+    logArea.appendChild(para);
+    document.getElementById('user-input').value = "";
+  }
+</script>

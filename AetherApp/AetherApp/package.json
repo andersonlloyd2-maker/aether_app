@@ -1,0 +1,16 @@
+{
+  "name": "aether-app",
+  "version": "1.0.0",
+  "description": "Aether Electron application",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "clean": "rimraf node_modules package-lock.json"
+  },
+  "dependencies": {
+    "electron": "^25.0.0"
+  },
+  "devDependencies": {
+    "electron-rebuild": "^3.2.9"
+  }
+}

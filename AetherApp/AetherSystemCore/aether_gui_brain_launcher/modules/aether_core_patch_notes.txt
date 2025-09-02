@@ -1,0 +1,18 @@
+
+# Patch for aether_core.py:
+
+from vision_system import start_vision_loop
+from task_chaining import auto_chain
+from memory_ranker import evolve_memory_from_log
+
+# 🔹 Boot vision module (once)
+# start_vision_loop()
+
+# 🔹 Within task execution loop:
+followup = auto_chain(task["input"])
+if followup:
+    add_task({"input": followup, "time": str(datetime.now())})
+
+# 🔹 Periodically rank memory
+top_mem = evolve_memory_from_log()
+print("[Memory Evolution] Most common tasks:", top_mem)

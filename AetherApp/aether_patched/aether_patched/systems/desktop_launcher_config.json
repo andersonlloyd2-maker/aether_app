@@ -1,0 +1,7 @@
+{
+  "name": "Aether",
+  "icon": "aether_glyph_icon.ico",
+  "target": "Aether.exe",
+  "ritual_animation": "launch_ritual_sequence.js",
+  "greeting_voice": "soulbind_echo_intro.mp3"
+}

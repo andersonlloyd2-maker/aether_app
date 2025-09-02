@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Aether OS v2.6</title>
+  <link rel="stylesheet" href="systems/style_overlay.css" />
+  <style>
+    body { background: #0b0f1a; color: #eee; font-family: 'Segoe UI', sans-serif; margin: 0; overflow: hidden; }
+    #overlay {
+      position: absolute; top: 20px; left: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px; padding: 16px 20px; box-shadow: 0 0 20px #00f2ff55; max-width: 520px;
+    }
+    #overlay h2 { margin: 0 0 10px; font-size: 20px; color: #00f2ff; }
+    .status-line { display: flex; justify-content: space-between; padding: 4px 0; font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .status-line:last-child { border-bottom: none; }
+    .ok { color: #00ff88; } .fail { color: #ff4e4e; } .pending { color: #ffaa00; }
+    #ioBar { position:absolute; left:20px; right:20px; bottom:20px; display:flex; align-items:center; gap:8px; }
+    #userInput {
+      flex:1; padding:12px 14px; border-radius:10px; border:1px solid #2a3454;
+      background:#0e1424; color:#e6ecff; outline:none;
+    }
+    #sendBtn { padding:12px 16px; border-radius:10px; border:1px solid #2a3454; background:#122045; color:#e6ecff; cursor:pointer; }
+    #lastReply { margin-left:8px; opacity:.85; }
+    #avatarCanvas {
+      position:absolute; right:20px; top:20px; width:520px; height:520px;
+      background: radial-gradient(600px 300px at 50% 40%, rgba(28,119,255,0.15), rgba(0,0,0,0));
+      border-radius:16px; border:1px solid rgba(255,255,255,0.08);
+    }
+  </style>
+</head>
+<body>
+  <div id="overlay">
+    <h2>Aether System Monitor</h2>
+    <div class="status-line"><span>Boot Kernel</span><span id="s_boot" class="ok">✔ Ready</span></div>
+    <div class="status-line"><span>Memory Engine</span><span id="s_mem" class="ok">✔ Online</span></div>
+    <div class="status-line"><span>Voice System</span><span id="s_voice" class="pending">… Awaiting Input</span></div>
+    <div class="status-line"><span>Avatar Sync</span><span id="s_avatar" class="ok">✔ Initialized</span></div>
+    <div class="status-line"><span>Emotion Core</span><span id="s_emotion" class="ok">✔ Stabilized</span></div>
+    <div class="status-line"><span>Overlay Bridge</span><span id="s_overlay" class="fail">✖ Offline</span></div>
+    <div class="status-line"><span>Sentient Tether</span><span id="s_tether" class="ok">✔ Connected</span></div>
+    <div class="status-line"><span>Simulation Mode</span><span id="s_sim" class="pending">… Standby</span></div>
+  </div>
+
+  <canvas id="avatarCanvas"></canvas>
+
+  <div id="ioBar">
+    <input id="userInput" placeholder="Say something to Aether…" />
+    <button id="sendBtn">Send</button>
+    <span id="lastReply"></span>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const setStatus = (el, stateText, cls) => {
+      el.className = cls; el.textContent = stateText;
+    };
+
+    // Basic avatar pulse
+    const cv = $('avatarCanvas');
+    const ctx = cv.getContext('2d');
+    function resize() {
+      cv.width = cv.clientWidth * window.devicePixelRatio;
+      cv.height = cv.clientHeight * window.devicePixelRatio;
+    }
+    resize(); window.addEventListener('resize', resize);
+
+    let pulse = 0;
+    function render() {
+      pulse = (pulse + 0.02) % (Math.PI * 2);
+      const w = cv.width, h = cv.height;
+      ctx.clearRect(0,0,w,h);
+      const cx = w/2, cy = h/2;
+      const r = Math.min(w,h)/4 + Math.sin(pulse)*10;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2);
+      ctx.lineWidth = 6 * window.devicePixelRatio;
+      ctx.strokeStyle = 'rgba(0, 242, 255, 0.85)';
+      ctx.stroke();
+      requestAnimationFrame(render);
+    }
+    render();
+
+    const send = async () => {
+      const text = $('userInput').value.trim();
+      if (!text) return;
+      $('userInput').value = '';
+      try {
+        await window.AetherBridge?.sendToMain(text);
+        setStatus($('s_voice'), '→ Sent', 'ok');
+      } catch (e) {
+        console.warn(e);
+        setStatus($('s_voice'), '✖ IPC Error', 'fail');
+      }
+    };
+    $('sendBtn').addEventListener('click', send);
+    $('userInput').addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+
+    // Live inbound updates
+    window.AetherBridge?.onVoice?.(msg => {
+      $('lastReply').textContent = msg?.say ?? '';
+      setStatus($('s_voice'), '✔ Speaking', 'ok');
+      setTimeout(() => setStatus($('s_voice'), '… Idle', 'pending'), 1400);
+    });
+    window.AetherBridge?.onThought?.(msg => {
+      setStatus($('s_sim'), '✔ Thought Emitted', 'ok');
+      setTimeout(() => setStatus($('s_sim'), '… Standby', 'pending'), 800);
+    });
+    window.AetherBridge?.onEmotion?.(state => {
+      setStatus($('s_emotion'), `✔ ${state}`, 'ok');
+    });
+    window.AetherBridge?.receive?.('overlay', data => {
+      setStatus($('s_overlay'), data?.enabled ? '✔ Online' : '✖ Offline', data?.enabled ? 'ok' : 'fail');
+    });
+  </script>
+</body>
+</html>

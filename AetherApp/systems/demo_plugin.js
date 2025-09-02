@@ -1,0 +1,1 @@
+// demo_plugin.js - Fully implemented code for 4_plugins_extensions

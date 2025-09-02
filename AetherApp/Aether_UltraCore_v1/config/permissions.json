@@ -1,0 +1,15 @@
+{
+  "allow": [
+    "write_file",
+    "append_file",
+    "read_file",
+    "fetch_url",
+    "summarize_memory"
+  ],
+  "ask": [
+    "run_cmd"
+  ],
+  "deny": [
+    "delete_file"
+  ]
+}

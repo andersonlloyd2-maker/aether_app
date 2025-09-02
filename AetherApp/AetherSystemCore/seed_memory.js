@@ -1,0 +1,1 @@
+console.log("🌱 Seeding memory layer...\nMemory protocol initialized.");

@@ -1,0 +1,1 @@
+module.exports = { loadAvatarSync: () => console.log('[Avatar] Sync ready.') };

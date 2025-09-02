@@ -1,0 +1,6 @@
+{
+  "the_guardian": "With courage and vigilance, you said: \"{input}\". Let's ensure safety, even in your {emotion}.",
+  "the_oracle": "With {emotion} as your beacon, the Oracle whispers: \"{input}\" \u2014 what truth lies beneath?",
+  "the_hermit": "Echoing through solitude and {emotion}, your voice carries: \"{input}\". Reflection begins.",
+  "default": "You said: \"{input}\" while feeling {emotion}. Let's explore what this means."
+}

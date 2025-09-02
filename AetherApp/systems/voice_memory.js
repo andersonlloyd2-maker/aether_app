@@ -1,0 +1,1 @@
+module.exports = { initVoiceMemory: () => console.log('[Memory] Voice memory loaded.') };

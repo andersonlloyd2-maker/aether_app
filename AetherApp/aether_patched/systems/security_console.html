@@ -1,0 +1,23 @@
+<div id="aether-security">
+  <h3>🛡️ Aether System Access Console</h3>
+  <p>Status: <strong>UNLOCKED</strong></p>
+  <button onclick="triggerStop()">Emergency Stop</button>
+  <button onclick="viewLogs()">View Action Log</button>
+  <pre id="log-output"></pre>
+</div>
+<script>
+function triggerStop() {
+  window.electronAPI.writeFile('aether_sys_permissions.json', JSON.stringify({
+    unlocked: false,
+    one_time_granted: true,
+    default_mode: "Locked"
+  }, null, 2));
+  alert("Aether access locked.");
+}
+
+function viewLogs() {
+  window.electronAPI.readFile('aether_action_log.json').then(data => {
+    document.getElementById('log-output').textContent = data;
+  });
+}
+</script>

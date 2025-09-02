@@ -1,0 +1,215 @@
+diff --git a/package.json b/package.json
+index e69de29..f7a8c03 100644
+--- a/package.json
++++ b/package.json
+@@ -1,5 +1,26 @@
+ {
+-  /* (your existing contents go here) */
++  "name": "aether-fully-standalone",
++  "version": "2.0.0",
++  "description": "AETHER: Fully Activated standalone build",
++  "main": "main.js",
++  "scripts": {
++    "start": "electron .",
++    "build": "electron-builder"
++  },
++  "dependencies": {
++    "axios": "^1.4.0",
++    "level": "^7.3.0",
++    "electron-log": "^4.4.0",
++    "electron-updater": "^5.4.1"
++  },
++  "devDependencies": {
++    "electron": "^26.2.0",
++    "electron-builder": "^24.6.0"
++  },
++  "author": "",
++  "license": "MIT"
+ }
+diff --git a/aether_self_updater.js b/aether_self_updater.js
+index 1111111..2222222 100644
+--- a/aether_self_updater.js
++++ b/aether_self_updater.js
+@@ -1,8 +1,30 @@
+-// Original code: require('electron-updater').autoUpdater...
++let log = console;
++let autoUpdater = null;
++
+ try {
+   log = require('electron-log');
+ } catch (_) {
+   console.warn("[AETHER] electron-log not found; using console for logging.");
+ }
+ 
+ try {
++  const { autoUpdater: au } = require('electron-updater');
++  autoUpdater = au;
++} catch (_) {
++  log.warn("[AETHER] electron-updater not found; skipping auto–update calls.");
++}
++
++module.exports = {
++  checkUpdates: () => {
++    if (autoUpdater && typeof autoUpdater.checkForUpdatesAndNotify === 'function') {
++      autoUpdater
++        .checkForUpdatesAndNotify()
++        .catch(err => log.error("[AETHER][Updater] Failed to check for updates:", err));
++    } else {
++      log.info("[AETHER][Updater] autoUpdater unavailable – skipping.");
++    }
++  }
++};
+diff --git a/main.js b/main.js
+index 3333333..4444444 100644
+--- a/main.js
++++ b/main.js
+@@ -1,6 +1,31 @@
+ const { app, BrowserWindow, ipcMain } = require('electron');
++const path = require('path');
+ 
+ // (other requires you already have)
+ 
+ function createWindow() {
+   const win = new BrowserWindow({
+     width: 1280,
+     height: 800,
++    webPreferences: {
++      preload: path.join(__dirname, "preload.js"),
++      contextIsolation: true,
++      enableRemoteModule: false
++    }
+   });
+   win.loadFile("index.html");
+ }
+ 
++// Import our safe updater wrapper
++const updater = require("./aether_self_updater");
++
+ app.whenReady().then(() => {
+   createWindow();
++
++  // Attempt to check for updates; will no-op if electron-updater is missing
++  updater.checkUpdates();
+ 
+   app.on("activate", () => {
+     if (BrowserWindow.getAllWindows().length === 0) createWindow();
+   });
+ });
+ 
+ app.on("window-all-closed", () => {
+   if (process.platform !== "darwin") {
+     app.quit();
+   }
+ });
+diff --git a/thought_engine.js b/thought_engine.js
+index 5555555..6666666 100644
+--- a/thought_engine.js
++++ b/thought_engine.js
+@@ -1,7 +1,7 @@
+ async function think(userInput) {
+   // ...your existing imports/logic above
+ 
+-  const emotion = { detectedEmotions: { primary: "neutral" } }
++  const emotion = { detectedEmotions: { primary: "neutral" } };
+ 
+   // Build our system prompt using a valid template literal:
+   const systemPrompt = `
+@@ -8,7 +8,21 @@ async function think(userInput) {
+ (Emotion primary: ${emotion.detectedEmotions.primary})`;
+ 
+   // For now, stub a “reply” so UI doesn’t break:
+-  return { status: "success", data: { reply: `You said "${userInput}". (Emotion was ${emotion.detectedEmotions.primary})` } };
++  return {
++    status: "success",
++    data: {
++      reply: `You said "${userInput}". (Emotion was ${emotion.detectedEmotions.primary})`
++    }
++  };
+ }
+ 
+ module.exports = { think };
+diff --git a/preload.js b/preload.js
+index 7777777..8888888 100644
+--- a/preload.js
++++ b/preload.js
+@@ -1,7 +1,29 @@
+-// window.ipcRenderer = require('electron').ipcRenderer;
++const { contextBridge, ipcRenderer } = require("electron");
++
++// Expose a minimal safe API
++contextBridge.exposeInMainWorld("AetherAPI", {
++  send: (channel, payload) => {
++    const valid = ["chat-request", "memory-save", "memory-get"];
++    if (valid.includes(channel)) {
++      return ipcRenderer.invoke(channel, payload);
++    }
++  },
++  receive: (channel, callback) => {
++    const valid = ["chat-response", "memory-saved", "memory-fetched"];
++    if (valid.includes(channel)) {
++      ipcRenderer.on(channel, (event, data) => callback(data));
++    }
++  }
++});
++
++// (Remove any other direct ipcRenderer exposure you had here)
++
++// If you had other preload‐exposed functions—keep them below
++
++// Example: window.AetherAPI.send("chat-request", { userInput: "hello" });
++//          window.AetherAPI.receive("chat-response", data => { … });
++
+ // (End of preload.js)
+diff --git a/index.html b/index.html
+index 9999999..aaaaaaaa 100644
+--- a/index.html
++++ b/index.html
+@@ -1,6 +1,9 @@
+ <!DOCTYPE html>
+ <html lang="en">
+ <head>
++  <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline';" />
+   <meta charset="UTF-8" />
+   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ </head>
+ <body>
+   <h1>AETHER: Fully Activated</h1>
+   <div>
+     <input id="chatInput" type="text" placeholder="Ask Aether..." />
++    <button id="sendBtn">Send</button>
+   </div>
+   <pre id="chatOutput">Awaiting chat...</pre>
+   <!-- Rest of your UI below -->
+diff --git a/renderer.js b/renderer.js
+index bbbbbbbb..cccccccc 100644
+--- a/renderer.js
++++ b/renderer.js
+@@ -1,12 +1,28 @@
+ document.addEventListener("DOMContentLoaded", () => {
+   const chatInput = document.getElementById("chatInput");
+   const sendBtn = document.getElementById("sendBtn");
+   const chatOutput = document.getElementById("chatOutput");
+ 
+-  sendBtn.addEventListener("click", () => {
+-    const userInput = chatInput.value;
+-    window.ipcRenderer.send("chat-request", { userInput });
+-  });
++  sendBtn.addEventListener("click", async () => {
++    const userInput = chatInput.value;
++    chatOutput.textContent = "Thinking...";
++    // Use our new AetherAPI
++    const response = await window.AetherAPI.send("chat-request", { userInput });
++    // Wait for an ipc response (alternatively, you could use "await" if you set that up on the main side)
++  });
++
++  // Listen for replies:
++  window.AetherAPI.receive("chat-response", (data) => {
++    chatOutput.textContent = data.reply || "No response.";
++  });
+ 
+-  window.ipcRenderer.on("chat-response", (event, data) => {
+-    chatOutput.textContent = data.reply;
+-  });
++  // …and similarly for memory‐save / memory‐get callbacks if you use them.
+ });

@@ -1,0 +1,11 @@
+{
+  "default": "ask",
+  "rules": {
+    "run_cmd": "ask",
+    "write_file": "allow",
+    "append_file": "allow",
+    "read_file": "allow",
+    "fetch_url": "allow",
+    "delete_file": "deny"
+  }
+}

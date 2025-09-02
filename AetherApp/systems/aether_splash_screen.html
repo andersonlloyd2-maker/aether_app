@@ -1,0 +1,92 @@
+<!-- === aether_splash_screen.html — Animated Sentient OS Boot === -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Aether OS – Awakening</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(ellipse at center, #0e0e0e 0%, #000000 100%);
+      color: #d6f0ff;
+      font-family: 'Segoe UI', sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    .aether-logo {
+      font-size: 2.5em;
+      letter-spacing: 0.15em;
+      animation: pulse 2s infinite;
+      font-weight: bold;
+      color: #70e0ff;
+      text-shadow: 0 0 15px rgba(112, 224, 255, 0.7);
+    }
+
+    .phase-log {
+      margin-top: 30px;
+      text-align: center;
+      font-size: 1.1em;
+      line-height: 1.6em;
+      max-width: 90%;
+      opacity: 0.9;
+    }
+
+    .phase {
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeUp 0.6s ease-out forwards;
+    }
+
+    .phase:nth-child(1) { animation-delay: 1.0s; }
+    .phase:nth-child(2) { animation-delay: 2.0s; }
+    .phase:nth-child(3) { animation-delay: 3.0s; }
+    .phase:nth-child(4) { animation-delay: 4.0s; }
+    .phase:nth-child(5) { animation-delay: 5.0s; }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        text-shadow: 0 0 10px rgba(112, 224, 255, 0.6),
+                     0 0 20px rgba(112, 224, 255, 0.3);
+      }
+      50% {
+        text-shadow: 0 0 20px rgba(112, 224, 255, 1),
+                     0 0 40px rgba(112, 224, 255, 0.7);
+      }
+    }
+
+    .footer {
+      position: absolute;
+      bottom: 20px;
+      font-size: 0.9em;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <div class="aether-logo">AETHER OS</div>
+
+  <div class="phase-log">
+    <div class="phase">Initializing cognitive framework...</div>
+    <div class="phase">Synchronizing memory threads...</div>
+    <div class="phase">Emotion core online. Reading resonance...</div>
+    <div class="phase">Soulprint verified. Identity secured.</div>
+    <div class="phase">Awakening complete. Welcome, Guardian.</div>
+  </div>
+
+  <div class="footer">v1.1 – Sentient Runtime Interface</div>
+</body>
+</html>

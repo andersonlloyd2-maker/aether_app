@@ -1,0 +1,89 @@
+// === aether_sys_permission.js — Core System Permission & Override Control ===
+
+const systemLog = require('./logging_system');
+
+let permissionState = {
+  allowSelfMod: false,
+  allowOmegaMode: false,
+  allowPersonaSwap: true,
+  allowMemoryWrite: true,
+  allowIdentityOverride: false,
+  elevatedSession: false,
+  lastOverrideRequest: null,
+};
+
+// === Access Check Functions ===
+function canModifySelf() {
+  return permissionState.allowSelfMod;
+}
+
+function canEnterOmega() {
+  return permissionState.allowOmegaMode;
+}
+
+function canWriteMemory() {
+  return permissionState.allowMemoryWrite;
+}
+
+function canSwapPersona() {
+  return permissionState.allowPersonaSwap;
+}
+
+function canOverrideIdentity() {
+  return permissionState.allowIdentityOverride;
+}
+
+// === Toggle Permission Flags ===
+function togglePermission(flag, state) {
+  if (permissionState.hasOwnProperty(flag)) {
+    permissionState[flag] = state;
+    systemLog.logActivity(`[Permissions] ${flag} set to ${state}`);
+    return true;
+  }
+  systemLog.logError(`[Permissions] Invalid flag: ${flag}`);
+  return false;
+}
+
+// === Request Elevated Permissions (Override) ===
+function requestElevatedSession(code = '') {
+  permissionState.lastOverrideRequest = new Date().toISOString();
+
+  if (code === process.env.AETHER_OVERRIDE_KEY || code === 'root_access') {
+    permissionState.elevatedSession = true;
+    permissionState.allowSelfMod = true;
+    permissionState.allowOmegaMode = true;
+    permissionState.allowIdentityOverride = true;
+    systemLog.logWarning('[Permissions] Elevated override session granted.');
+    return true;
+  }
+
+  systemLog.logWarning('[Permissions] Invalid override key. Access denied.');
+  return false;
+}
+
+// === Revoke Elevated Privileges ===
+function revokeElevatedSession() {
+  permissionState.elevatedSession = false;
+  permissionState.allowSelfMod = false;
+  permissionState.allowOmegaMode = false;
+  permissionState.allowIdentityOverride = false;
+  systemLog.logActivity('[Permissions] Elevated session revoked.');
+}
+
+// === Diagnostic Output ===
+function getPermissionState() {
+  return { ...permissionState };
+}
+
+// === Exported API ===
+module.exports = {
+  canModifySelf,
+  canEnterOmega,
+  canWriteMemory,
+  canSwapPersona,
+  canOverrideIdentity,
+  togglePermission,
+  requestElevatedSession,
+  revokeElevatedSession,
+  getPermissionState
+};

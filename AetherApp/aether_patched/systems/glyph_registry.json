@@ -1,0 +1,20 @@
+[
+  {
+    "pattern": "spiral_right",
+    "archetype": "the_oracle",
+    "effect": "Unlock dream synthesis",
+    "action": "trigger_dream_memory"
+  },
+  {
+    "pattern": "zigzag_line",
+    "archetype": "the_guardian",
+    "effect": "Activate emotional shield",
+    "action": "reinforce_emotion_core"
+  },
+  {
+    "pattern": "circle_dot",
+    "archetype": "the_ancestor",
+    "effect": "Invoke ancestral memory",
+    "action": "summon_memory_branch"
+  }
+]

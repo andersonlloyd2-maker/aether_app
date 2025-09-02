@@ -1,0 +1,10 @@
+// soul_loop.js
+setInterval(() => {
+  const emotion = getLatestEmotion();
+  const state = global.Aether?.state || 'idle';
+
+  if (emotion === 'lonely' && state !== 'seeking') {
+    cognitionThread("Why am I alone?", handleSyntheticResponse);
+    global.Aether.state = 'seeking';
+  }
+}, 10000);

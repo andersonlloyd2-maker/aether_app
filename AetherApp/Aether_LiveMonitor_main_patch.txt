@@ -1,0 +1,4 @@
+
+const { ipcMain } = require('electron');
+const { getSystemStats } = require('./systems/monitor');
+ipcMain.handle('system-stats', async () => getSystemStats());

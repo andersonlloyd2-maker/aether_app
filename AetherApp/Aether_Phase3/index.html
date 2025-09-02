@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Aether OS — Phase 3</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background:#0b0f1a; color:#e6ecff; margin:0; }
+    .card { background:#0f1526; border:1px solid #1e2a4d; border-radius:12px; padding:14px; }
+    .badge { padding:2px 8px; border-radius:20px; font-size:12px; border:1px solid #2a3454; display:inline-block; }
+    canvas { width:100%; height:280px; background: radial-gradient(600px 160px at 50% 40%, rgba(28,119,255,0.18), rgba(0,0,0,0)); border-radius:12px; }
+    .drawer { position:fixed; top:0; right:0; width:360px; height:100vh; background:#0f1526; border-left:1px solid #1e2a4d; transform: translateX(100%); transition:.25s transform; padding:16px; }
+    .drawer.open { transform: translateX(0); }
+    input, select { background:#0e1424; border:1px solid #2a3454; color:#e6ecff; border-radius:8px; padding:8px 10px; outline:none; }
+    button { background:#142a5c; border:1px solid #2a3454; padding:8px 12px; border-radius:8px; color:#e6ecff; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    function useAether(){
+      const [cfg, setCfg] = useState(null);
+      const [stream, setStream] = useState('');
+      const [lines, setLines] = useState([]);
+      const [ttsEnabled, setTTSEnabled] = useState(true);
+
+      useEffect(() => {
+        window.AetherBridge.getConfig().then(setCfg);
+        const onTok = tok => setStream(s => s + tok);
+        const onVoice = msg => {
+          setLines(l => [...l, { who:'Aether', text: msg.say }]);
+          setStream('');
+          if (ttsEnabled && window.speechSynthesis) {
+            const u = new SpeechSynthesisUtterance(msg.say);
+            speechSynthesis.cancel(); speechSynthesis.speak(u);
+          }
+        };
+        const onThought = msg => setLines(l => [...l, { who:'You', text: msg.text }]);
+
+        window.AetherBridge.onToken(onTok);
+        window.AetherBridge.onVoice(onVoice);
+        window.AetherBridge.onThought(onThought);
+      }, [ttsEnabled]);
+
+      const send = async (text) => {
+        await window.AetherBridge.sendToMain(text);
+      };
+
+      const ask = async (text) => {
+        const res = await window.AetherBridge.askLLM(text);
+        setLines(l => [...l, { who:'LLM', text: res.text }]);
+        setStream('');
+      };
+
+      const saveCfg = async (patch) => {
+        const next = await window.AetherBridge.setConfig(patch);
+        setCfg(next);
+      };
+
+      return { cfg, saveCfg, stream, lines, send, ask, ttsEnabled, setTTSEnabled };
+    }
+
+    function Avatar({ analyser }){
+      const cvRef = useRef(null);
+      useEffect(() => {
+        const cv = cvRef.current, ctx = cv.getContext('2d');
+        function resize(){ cv.width = cv.clientWidth * devicePixelRatio; cv.height = cv.clientHeight * devicePixelRatio; }
+        resize(); addEventListener('resize', resize);
+        const data = new Uint8Array(128);
+        let t=0;
+        function loop(){
+          t+=0.02;
+          ctx.clearRect(0,0,cv.width,cv.height);
+          const cx=cv.width/2, cy=cv.height/2;
+          let energy = 0.2 + Math.abs(Math.sin(t))*0.2;
+          if (analyser) {
+            analyser.getByteFrequencyData(data);
+            const avg = data.reduce((a,b)=>a+b,0) / data.length / 255;
+            energy = 0.2 + avg * 0.8;
+          }
+          const r = Math.min(cv.width,cv.height)/6 * (1+energy);
+          ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.lineWidth=5*devicePixelRatio; ctx.strokeStyle='rgba(0,242,255,0.9)'; ctx.stroke();
+          requestAnimationFrame(loop);
+        }
+        loop();
+      }, [analyser]);
+      return <canvas ref={cvRef}></canvas>;
+    }
+
+    function App(){
+      const { cfg, saveCfg, stream, lines, send, ask, ttsEnabled, setTTSEnabled } = useAether();
+      const [open, setOpen] = useState(false);
+      const [text, setText] = useState('');
+      const [analyser, setAnalyser] = useState(null);
+
+      useEffect(() => {
+        // optional mic-based lipsync
+        async function enableMic(){
+          try {
+            const m = await navigator.mediaDevices.getUserMedia({ audio:true });
+            const ac = new (window.AudioContext || window.webkitAudioContext)();
+            const src = ac.createMediaStreamSource(m);
+            const an = ac.createAnalyser(); an.fftSize = 256;
+            src.connect(an);
+            setAnalyser(an);
+          } catch(e){ console.warn('Mic lipsync disabled:', e.message); }
+        }
+        enableMic();
+      }, []);
+
+      if (!cfg) return <div className="p-6 text-sm opacity-80">Loading…</div>;
+
+      return (
+        <div className="p-4 grid grid-cols-3 gap-4">
+          <div className="col-span-2 card">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-semibold">Aether Console</h2>
+              <div className="flex gap-2 items-center">
+                <span className="badge">Backend: {cfg.backend}</span>
+                <span className="badge">TTS: {ttsEnabled ? 'on' : 'off'}</span>
+                <button onClick={()=>setOpen(true)}>Settings</button>
+              </div>
+            </div>
+            <div className="mt-3 h-[480px] overflow-auto card">
+              {lines.map((l,i)=>(
+                <div key={i} className="py-1"><span className="opacity-70">{l.who}:</span> {l.text}</div>
+              ))}
+            </div>
+            <div className="mt-2 text-sm opacity-80 min-h-[28px]">{stream}</div>
+            <div className="mt-3 flex gap-2">
+              <input className="flex-1" value={text} onChange={e=>setText(e.target.value)} placeholder="Talk to Aether…" />
+              <button onClick={()=>{ if(text.trim()) { send(text.trim()); setText(''); } }}>Send</button>
+              <button onClick={()=>{ if(text.trim()) { ask(text.trim()); setText(''); } }}>Ask LLM</button>
+            </div>
+          </div>
+          <div className="card">
+            <h3 className="text-lg font-semibold">Avatar</h3>
+            <Avatar analyser={analyser} />
+            <div className="mt-3 text-sm opacity-80">Lipsync energy: mic-based if available; fallback pulse otherwise.</div>
+          </div>
+
+          {/* Settings Drawer */}
+          <div className={"drawer " + (open ? "open": "")}>
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-semibold">Settings</h3>
+              <button onClick={()=>setOpen(false)}>Close</button>
+            </div>
+            <div className="mt-3">
+              <label className="block text-sm mb-1">Backend</label>
+              <select value={cfg.backend} onChange={e=>saveCfg({ backend: e.target.value })}>
+                <option value="template">template</option>
+                <option value="echo">echo</option>
+                <option value="openai">openai</option>
+                <option value="ollama">ollama</option>
+              </select>
+            </div>
+            <div className="mt-3">
+              <label className="block text-sm mb-1">OpenAI API Key</label>
+              <input type="password" value={cfg.openai_api_key||''} onChange={e=>saveCfg({ openai_api_key: e.target.value })} placeholder="sk-..." />
+            </div>
+            <div className="mt-3">
+              <label className="block text-sm mb-1">OpenAI Model</label>
+              <input value={cfg.openai_model||'gpt-4o-mini'} onChange={e=>saveCfg({ openai_model: e.target.value })} />
+            </div>
+            <div className="mt-3">
+              <label className="block text-sm mb-1">Ollama Model</label>
+              <input value={cfg.ollama_model||'llama3.1'} onChange={e=>saveCfg({ ollama_model: e.target.value })} />
+            </div>
+            <div className="mt-3">
+              <label className="block text-sm mb-1">Ollama Host</label>
+              <input value={cfg.ollama_host||'http://localhost:11434'} onChange={e=>saveCfg({ ollama_host: e.target.value })} />
+            </div>
+            <div className="mt-4">
+              <label className="inline-flex items-center gap-2">
+                <input type="checkbox" checked={ttsEnabled} onChange={e=>setTTSEnabled(e.target.checked)} />
+                <span>Enable speech synthesis (browser)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+  </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+
+[WebcamEmotion]
+Status=Stub
+Requires=OpenCV + Emotion Model
+EmotionFeed=Live webcam feed, parses: joy, sadness, anger, fear, surprise

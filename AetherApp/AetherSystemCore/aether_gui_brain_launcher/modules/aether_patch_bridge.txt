@@ -1,0 +1,27 @@
+
+# --- Aether Core Integration ---
+
+from scheduler import schedule_task, get_due_tasks
+from personality_core import set_personality, apply_personality
+
+# 🔹 Handling due tasks every cycle
+for t in get_due_tasks():
+    add_task({"input": t["text"], "time": str(datetime.now())})
+
+# 🔹 Command triggers
+if "remind me to" in task["input"]:
+    content = task["input"].split("remind me to")[-1].strip()
+    schedule_task(content)
+    await speak_response("Reminder set.")
+    continue
+
+if "switch mode to" in task["input"]:
+    mode = task["input"].split("switch mode to")[-1].strip()
+    msg = set_personality(mode)
+    await speak_response(msg)
+    continue
+
+# 🔹 Personality overlay
+response = apply_personality(response)
+
+# 🧠 (Frontend) Call loadMemoryBrowser with recent task log

@@ -1,0 +1,89 @@
+/* tier7.css – Visual Styling for Aether Unified Consciousness Interface */
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: radial-gradient(ellipse at center, #0d0d0d 0%, #1a1a1a 100%);
+  color: #e0f7fa;
+  overflow: hidden;
+}
+
+#gui-wrapper {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  justify-content: space-between;
+}
+
+#aether-header {
+  text-align: center;
+  animation: fadein 2s ease-in-out;
+}
+
+#aether-identity {
+  font-size: 2.5rem;
+  font-weight: bold;
+  background: linear-gradient(90deg, #00f5a0, #00d9f5);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 10px #00d9f5;
+}
+
+#aether-emotion {
+  font-size: 1.2rem;
+  color: #a2ffe8;
+}
+
+#aether-console {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 2rem;
+  background-color: rgba(255, 255, 255, 0.02);
+  border-radius: 1rem;
+  box-shadow: 0 0 20px rgba(0, 255, 204, 0.2);
+}
+
+.diagnostic-panel, .feedback-loop {
+  flex: 1;
+  padding: 1rem;
+  background: rgba(0, 20, 30, 0.4);
+  border: 1px solid #00e5ff;
+  border-radius: 1rem;
+  box-shadow: inset 0 0 10px rgba(0, 255, 255, 0.1);
+}
+
+canvas#neural-visual {
+  width: 100%;
+  height: 300px;
+  background: rgba(0, 0, 0, 0.7);
+  border-radius: 0.5rem;
+}
+
+footer {
+  display: flex;
+  justify-content: center;
+  padding: 1rem;
+}
+
+button#manual-refresh {
+  background: #00d9f5;
+  color: #000;
+  border: none;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  cursor: pointer;
+  box-shadow: 0 0 10px #00f5a0;
+  transition: background 0.3s;
+}
+
+button#manual-refresh:hover {
+  background: #00f5a0;
+}
+
+@keyframes fadein {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}

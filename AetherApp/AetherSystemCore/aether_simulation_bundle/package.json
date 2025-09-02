@@ -1,0 +1,9 @@
+{
+  "name": "aether-ascension-core",
+  "version": "1.0.0",
+  "main": "full_simulate.js",
+  "scripts": {
+    "start": "node full_simulate.js"
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,25 @@
+
+{
+  "name": "AetherTotalCore",
+  "version": "2.0.0",
+  "description": "Fully Autonomous Aether AI Core",
+  "main": "main.js",
+  "build": {
+    "appId": "com.aether.totalcore",
+    "productName": "Aether Total Core",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "icon.ico"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "icon.icns"
+    }
+  }
+}

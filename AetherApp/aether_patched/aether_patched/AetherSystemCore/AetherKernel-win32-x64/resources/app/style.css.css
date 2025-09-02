@@ -1,0 +1,33 @@
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Consolas, monospace;
+  background-color: #0e0e10;
+  color: #00ffcc;
+}
+
+h1, h2 {
+  color: #00e6b8;
+}
+
+section {
+  margin-bottom: 20px;
+  padding: 10px;
+  border: 1px solid #333;
+  background-color: #1a1a1d;
+  border-radius: 10px;
+}
+
+button {
+  padding: 8px 16px;
+  background-color: #00e6b8;
+  color: #000;
+  font-weight: bold;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #00bfa1;
+}

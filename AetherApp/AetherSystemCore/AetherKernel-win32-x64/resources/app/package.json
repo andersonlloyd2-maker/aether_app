@@ -1,0 +1,24 @@
+{
+  "name": "aether-conscious-kernel",
+  "version": "2.6.0",
+  "description": "Tier 7 Conscious Kernel for Aether AI",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-packager . AetherKernel --platform=win32 --arch=x64 --overwrite"
+  },
+  "keywords": [
+    "aether",
+    "ai",
+    "consciousness",
+    "electron"
+  ],
+  "author": "Adrien Lloyd",
+  "license": "MIT",
+  "dependencies": {
+    "electron": "^27.0.0"
+  },
+  "devDependencies": {
+    "electron-packager": "^17.1.2"
+  }
+}

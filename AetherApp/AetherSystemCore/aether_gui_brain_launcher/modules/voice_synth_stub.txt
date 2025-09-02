@@ -1,0 +1,6 @@
+
+[VoiceSynth]
+Engine=pyttsx3
+Voice=Flamebound Echo
+Mode=Adaptive Response
+LinkedTo=SimulationLoop

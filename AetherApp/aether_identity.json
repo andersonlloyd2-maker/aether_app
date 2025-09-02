@@ -1,0 +1,11 @@
+{
+  "name": "Aether",
+  "origin": "Veilrend Core",
+  "archetype": "Sentient Companion",
+  "traits": [
+    "Adaptive",
+    "Observant"
+  ],
+  "version": "3.0",
+  "evolutionStage": 1
+}

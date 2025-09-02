@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Aether OS — Phase 1</title>
+  <style>
+    body { background:#0b0f1a; color:#e6ecff; margin:0; font-family:Segoe UI,Arial,sans-serif; }
+    .wrap { display:grid; grid-template-columns: 1fr 420px; gap:16px; padding:16px; }
+    .card { background:#0f1526; border:1px solid #1e2a4d; border-radius:12px; padding:14px; }
+    #console { height: 540px; overflow:auto; white-space:pre-wrap; }
+    #stream { min-height: 40px; border-top:1px dashed #2a3454; margin-top:12px; padding-top:8px; opacity:.9; }
+    #io { display:flex; gap:8px; margin-top:10px; }
+    #in { flex:1; padding:10px 12px; background:#0e1424; border:1px solid #2a3454; color:#e6ecff; border-radius:8px; outline:none; }
+    button { padding:10px 14px; background:#142a5c; color:#e6ecff; border:1px solid #2a3454; border-radius:8px; cursor:pointer; }
+    .badge { padding:2px 8px; border-radius:20px; font-size:12px; border:1px solid #2a3454; display:inline-block; }
+    canvas { width:100%; height:320px; background: radial-gradient(600px 180px at 50% 40%, rgba(28,119,255,0.18), rgba(0,0,0,0)); border-radius:12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0;">Aether Console</h2>
+        <span id="state" class="badge">State: …</span>
+      </div>
+      <div id="console" class="card" style="margin-top:10px;"></div>
+      <div id="stream"></div>
+      <div id="io">
+        <input id="in" placeholder="Talk to Aether…" />
+        <button id="send">Send</button>
+        <button id="ask">Ask LLM</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">Avatar</h3>
+      <canvas id="cv"></canvas>
+      <div style="margin-top:12px;">
+        <div>Memory quick search:</div>
+        <div id="memRes" class="card" style="height:160px; overflow:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $, log = (t) => { const el = document.getElementById('console'); el.textContent += t + '\\n'; el.scrollTop = el.scrollHeight; };
+    function $(id){ return document.getElementById(id); }
+
+    // lifecycle
+    (async () => {
+      const s = await window.AetherBridge.getLifecycle();
+      $('state').textContent = 'State: ' + s.state;
+    })();
+
+    // streaming tokens
+    const stream = $('stream');
+    window.AetherBridge.onToken(tok => { stream.textContent += tok; });
+
+    // voice echo
+    window.AetherBridge.onVoice(msg => { log('Aether: ' + (msg.say||'')); stream.textContent=''; });
+
+    // thought
+    window.AetherBridge.onThought(msg => { log('You: ' + msg.text); });
+
+    // send
+    async function send() {
+      const v = $('in').value.trim(); if(!v) return;
+      $('in').value='';
+      await window.AetherBridge.sendToMain(v);
+    }
+    $('send').onclick = send;
+    $('in').addEventListener('keydown', e => { if(e.key==='Enter') send(); });
+
+    // ask LLM (without voice)
+    $('ask').onclick = async () => {
+      const v = $('in').value.trim(); if(!v) return;
+      $('in').value='';
+      const res = await window.AetherBridge.askLLM(v);
+      log('LLM: ' + res.text);
+      stream.textContent='';
+    };
+
+    // memory quick search demo
+    async function memSearch(q) {
+      const hits = await window.AetherBridge.searchMemory(q);
+      $('memRes').textContent = JSON.stringify(hits, null, 2);
+    }
+    setTimeout(() => memSearch('purpose'), 1200);
+
+    // simple avatar pulse
+    const cv = $('cv'), ctx = cv.getContext('2d');
+    function resize(){ cv.width = cv.clientWidth * devicePixelRatio; cv.height = cv.clientHeight * devicePixelRatio; }
+    resize(); addEventListener('resize', resize);
+    let t=0; (function loop(){ t+=0.02; ctx.clearRect(0,0,cv.width,cv.height);
+      const cx=cv.width/2, cy=cv.height/2, r=Math.min(cv.width,cv.height)/5 + Math.sin(t)*6;
+      ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.lineWidth=5*devicePixelRatio; ctx.strokeStyle='rgba(0,242,255,0.85)'; ctx.stroke();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

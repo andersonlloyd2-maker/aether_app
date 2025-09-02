@@ -1,0 +1,26 @@
+﻿# Node/Electron
+node_modules/
+dist/
+out/
+build/
+release/
+*.exe
+*.zip
+*.7z
+*.dmg
+*.AppImage
+*.asar
+*.msi
+*.pkg
+
+# Caches & logs
+.cache/
+.tmp/
+logs/
+*.log
+npm-debug.log*
+yarn-*.log*
+
+# Others
+.env
+.DS_Store

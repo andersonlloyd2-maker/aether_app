@@ -1,0 +1,1 @@
+module.exports = { applyPatch: () => console.log('Patching...') };

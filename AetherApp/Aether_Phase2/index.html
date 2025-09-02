@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Aether OS — Phase 2</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background:#0b0f1a; color:#e6ecff; }
+    .card { background:#0f1526; border:1px solid #1e2a4d; border-radius:12px; }
+    .badge { padding:2px 8px; border-radius:20px; font-size:12px; border:1px solid #2a3454; display:inline-block; }
+    canvas { background: radial-gradient(600px 180px at 50% 40%, rgba(28,119,255,0.18), rgba(0,0,0,0)); border-radius:12px; }
+  </style>
+</head>
+<body>
+  <div id="root" class="p-4"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    function useAether() {
+      const [state, setState] = useState('...');
+      const [stream, setStream] = useState('');
+      const [lines, setLines] = useState([]);
+      const [cfg, setCfg] = useState({ backend:'template', tts:true });
+
+      useEffect(() => { (async () => {
+        const s = await window.AetherBridge.getLifecycle();
+        setState(s.state);
+        const c = await window.AetherBridge.getConfig();
+        setCfg(c);
+      })(); }, []);
+
+      useEffect(() => {
+        window.AetherBridge.onToken(tok => setStream(s => s + tok));
+        window.AetherBridge.onVoice(msg => {
+          pushLine('Aether', msg.say);
+          setStream('');
+          // Emit TTS event for lipsync consumer
+          document.dispatchEvent(new CustomEvent('aether-speak', { detail: msg }));
+        });
+        window.AetherBridge.onThought(msg => { pushLine('You', msg.text); });
+        function pushLine(role, text){
+          setLines(arr => [...arr, { role, text }].slice(-200));
+        }
+      }, []);
+
+      async function send(text){
+        await window.AetherBridge.sendToMain(text);
+      }
+      async function ask(text){
+        const res = await window.AetherBridge.askLLM(text);
+        setLines(arr => [...arr, { role:'LLM', text: res.text }]);
+        setStream('');
+      }
+      async function setBackend(backend){
+        const next = await window.AetherBridge.setConfig({ backend });
+        setCfg(next);
+      }
+      async function setTTS(tts){
+        const next = await window.AetherBridge.setConfig({ tts });
+        setCfg(next);
+      }
+
+      return { state, stream, lines, cfg, send, ask, setBackend, setTTS };
+    }
+
+    function Avatar() {
+      const cvRef = useRef(null);
+      const mouthOpen = useRef(0);
+      const speaking = useRef(false);
+      const ttsEnabled = useRef(true);
+
+      useEffect(() => {
+        const cv = cvRef.current;
+        const ctx = cv.getContext('2d');
+        function resize(){ cv.width = cv.clientWidth * devicePixelRatio; cv.height = cv.clientHeight * devicePixelRatio; }
+        resize(); addEventListener('resize', resize);
+
+        let t=0;
+        function loop(){
+          t+=0.02;
+          const w=cv.width, h=cv.height, cx=w/2, cy=h/2;
+          ctx.clearRect(0,0,w,h);
+
+          // ring
+          ctx.beginPath(); ctx.arc(cx, cy, Math.min(w,h)/4 + Math.sin(t)*6, 0, Math.PI*2);
+          ctx.lineWidth = 5*devicePixelRatio; ctx.strokeStyle='rgba(0,242,255,0.85)'; ctx.stroke();
+
+          // face circle
+          ctx.beginPath(); ctx.arc(cx, cy, Math.min(w,h)/6, 0, Math.PI*2);
+          ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fill();
+          ctx.strokeStyle='rgba(255,255,255,0.12)'; ctx.stroke();
+
+          // mouth (simple oval that opens/closes)
+          const open = speaking.current ? mouthOpen.current : Math.max(0, 0.1 + 0.05*Math.sin(t*3));
+          const mw = Math.min(w,h)/10, mh = Math.min(w,h)/40 * (1 + open*2.5);
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + Math.min(w,h)/14, mw, mh, 0, 0, Math.PI*2);
+          ctx.fillStyle = 'rgba(0, 242, 255, 0.45)';
+          ctx.fill();
+
+          requestAnimationFrame(loop);
+        }
+        loop();
+
+        function onSpeak(e){
+          const { say='', tts=true } = e.detail || {};
+          ttsEnabled.current = !!tts;
+          if (tts && 'speechSynthesis' in window) {
+            // Use Web Speech API for audio + boundary callbacks driving lipsync
+            const u = new SpeechSynthesisUtterance(say);
+            u.rate = 1; u.pitch = 1; u.volume = 1;
+            u.onstart = () => { speaking.current = true; };
+            u.onboundary = (ev) => {
+              mouthOpen.current = Math.min(1, (Math.random()*0.8)+0.2);
+              setTimeout(()=> mouthOpen.current *= 0.6, 60);
+            };
+            u.onend = () => { speaking.current = false; mouthOpen.current = 0; };
+            window.speechSynthesis.speak(u);
+          } else {
+            // Fallback: drive lipsync from token-like rhythm
+            speaking.current = true;
+            let i = 0;
+            const words = say.split(/\s+/).length;
+            const steps = Math.max(8, Math.min(120, words*3));
+            const timer = setInterval(() => {
+              mouthOpen.current = Math.random();
+              if (++i > steps) { clearInterval(timer); speaking.current = false; mouthOpen.current = 0; }
+            }, 80);
+          }
+        }
+        document.addEventListener('aether-speak', onSpeak);
+        return () => document.removeEventListener('aether-speak', onSpeak);
+      }, []);
+
+      return <canvas ref={cvRef} className="w-full h-80"></canvas>;
+    }
+
+    function App(){
+      const { state, stream, lines, cfg, send, ask, setBackend, setTTS } = useAether();
+      const [text, setText] = useState('Hello, what is our mission today?');
+
+      return (
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_420px] gap-4">
+          <div className="card p-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-semibold">Aether Console</h2>
+              <div className="flex gap-2">
+                <span className="badge">State: {state}</span>
+                <span className="badge">LLM: {cfg.backend}</span>
+                <span className="badge">TTS: {cfg.tts ? 'On' : 'Off'}</span>
+              </div>
+            </div>
+
+            <div className="card p-3 mt-3 h-[480px] overflow-auto whitespace-pre-wrap">
+              {lines.map((l, i) => (
+                <div key={i} className="mb-2">
+                  <span className="opacity-70">{l.role}:</span> {l.text}
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-2 opacity-90">{stream}</div>
+
+            <div className="flex gap-2 mt-3">
+              <input className="flex-1 bg-[#0e1424] border border-[#2a3454] rounded px-3 py-2 outline-none"
+                     value={text} onChange={e=>setText(e.target.value)}
+                     placeholder="Talk to Aether…" />
+              <button className="px-4 py-2 rounded border border-[#2a3454] bg-[#142a5c]" onClick={()=>send(text)}>Send</button>
+              <button className="px-4 py-2 rounded border border-[#2a3454] bg-[#1a3c7a]" onClick={()=>ask(text)}>Ask LLM</button>
+            </div>
+          </div>
+
+          <div className="card p-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-semibold">Avatar</h3>
+              <Settings cfg={cfg} setBackend={setBackend} setTTS={setTTS} />
+            </div>
+            <Avatar />
+            <div className="mt-4">
+              <div className="text-sm opacity-80 mb-1">Memory Quick Search ("purpose")</div>
+              <MemoryResults/>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function Settings({ cfg, setBackend, setTTS }){
+      const [open, setOpen] = useState(false);
+      return (
+        <div className="relative">
+          <button className="px-3 py-1 rounded border border-[#2a3454] bg-[#0f224f]" onClick={()=>setOpen(!open)}>
+            Settings
+          </button>
+          {open && (
+            <div className="absolute right-0 z-10 mt-2 card p-3 w-64">
+              <div className="text-sm mb-2 opacity-80">Backend</div>
+              {['template','echo','openai','ollama'].map(b => (
+                <label key={b} className="flex items-center gap-2 mb-1 cursor-pointer">
+                  <input type="radio" name="backend" checked={cfg.backend===b} onChange={()=>setBackend(b)} />
+                  <span className="capitalize">{b}</span>
+                </label>
+              ))}
+              <div className="mt-3 text-sm mb-1 opacity-80">Voice</div>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked={cfg.tts} onChange={e=>setTTS(e.target.checked)} />
+                <span>Enable TTS (Web Speech)</span>
+              </label>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function MemoryResults(){
+      const [hits, setHits] = React.useState([]);
+      useEffect(() => { (async () => {
+        const res = await window.AetherBridge.searchMemory('purpose');
+        setHits(res);
+      })(); }, []);
+      return (
+        <pre className="card p-3 h-40 overflow-auto text-xs">{JSON.stringify(hits, null, 2)}</pre>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+  </script>
+</body>
+</html>

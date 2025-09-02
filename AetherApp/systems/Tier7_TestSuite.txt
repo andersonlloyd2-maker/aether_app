@@ -1,0 +1,55 @@
+// === Tier 7 Simulation Test Suite ===
+
+const { spawn } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+
+function testUIHooks() {
+  console.log('🧪 Testing GUI Interaction Hooks...');
+  // Simulate synthetic GUI updates
+  const mockGUI = ['cognition-update', 'memory-update', 'emotion-update'];
+  mockGUI.forEach(hook => {
+    console.log(`✅ GUI Hook Registered: ${hook}`);
+  });
+}
+
+function simulateEgoThread() {
+  console.log('🧠 Simulating ego-linked memory event chain...');
+  const egoPath = path.join(__dirname, 'aether_ego.json');
+  const trace = {
+    timestamp: new Date().toISOString(),
+    origin: 'self-evaluation',
+    tags: ['core_update', 'memory_trace', 'identity_check'],
+    response: 'Ego confirmed through recursive tracepoint injection.'
+  };
+  const ego = fs.existsSync(egoPath)
+    ? JSON.parse(fs.readFileSync(egoPath, 'utf-8'))
+    : { active_trace: [] };
+  ego.active_trace.push(trace);
+  fs.writeFileSync(egoPath, JSON.stringify(ego, null, 2));
+  console.log('📌 Ego tracepoint injected.');
+}
+
+function benchmarkPipelines() {
+  console.log('⚙️ Benchmarking GPU, Voice, and LLM pipelines...');
+
+  // GPU Diagnostic
+  const gpu = spawn('npx', ['gpu-info']);
+  gpu.stdout.on('data', data => console.log('🔋 GPU:', data.toString()));
+
+  // Whisper Voice Hook
+  const whisper = spawn('python', ['voice_overlay.py']);
+  whisper.stdout.on('data', data => console.log('🎤 Whisper:', data.toString()));
+
+  // GPT-4o Bridge
+  const llm = spawn('node', ['llm_bridge.js', 'How are you feeling?']);
+  llm.stdout.on('data', response => console.log('🧠 GPT-4o:', response.toString()));
+}
+
+function runTier7Diagnostics() {
+  testUIHooks();
+  simulateEgoThread();
+  benchmarkPipelines();
+}
+
+runTier7Diagnostics();

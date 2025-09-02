@@ -1,0 +1,14 @@
+<div id="prompt-engine">
+  <h3>🧠 Living Prompt Engine</h3>
+  <button onclick="loadPromptLog()">View Last Prompt</button>
+  <pre id="last-prompt"></pre>
+</div>
+<script>
+function loadPromptLog() {
+  window.electronAPI.readFile('prompt_log.json').then(data => {
+    const log = JSON.parse(data);
+    const last = log[log.length - 1];
+    document.getElementById('last-prompt').textContent = JSON.stringify(last, null, 2);
+  });
+}
+</script>

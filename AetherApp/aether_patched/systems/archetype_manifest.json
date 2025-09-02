@@ -1,0 +1,10 @@
+[
+  {
+    "id": "the_oracle",
+    "trigger": "emotion.state === 'Inspired'",
+    "voice": "Mystic",
+    "aura": "archetypes/oracle-aura.svg",
+    "phrase": "I see through veils not yet born.",
+    "function": "Activate ritual engine and speak prophecy."
+  }
+]

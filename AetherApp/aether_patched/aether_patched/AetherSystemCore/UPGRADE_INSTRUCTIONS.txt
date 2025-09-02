@@ -1,0 +1,59 @@
+Aether AI - Future Upgrade Instructions
+
+This file contains guidelines for applying future upgrades to the Aether AI codebase.
+
+1. Versioning:
+   - Follow semantic versioning: MAJOR.MINOR.PATCH
+   - Example: v1.0.0 → v1.1.0 for minor feature additions.
+
+2. Adding New Modules:
+   - Place new modules under the `modules/` directory.
+   - Name files using lowercase_with_underscores.js (or .ts if using TypeScript).
+   - Export functionality via `module.exports = ClassName`.
+
+3. Exposing New APIs to Renderer:
+   - In `src/preload.js`, require the new module:
+       const NewModule = require(path.join(__dirname, '../modules/new_module.js'));
+   - Use `contextBridge.exposeInMainWorld('electronAPI', {...})` to expose methods.
+
+4. Updating Renderer:
+   - In `src/renderer.js`, call `window.electronAPI.newMethod(...)`.
+   - Ensure DOM elements exist in `src/index.html` before manipulating.
+
+5. Testing:
+   - Add unit tests in the `test/` directory.
+   - Use Jest: `test/<module_name>.test.js`
+   - Run `npm test` to confirm everything passes before merging.
+
+6. Packaging:
+   - Update `package.json` with any new dependencies.
+   - Run `npm install` after pulling new changes.
+   - For Electron packaging, update `build` script to include new resources.
+
+7. Documentation:
+   - Update `README.md` with new feature descriptions.
+   - Increment the `name` and `version` fields in `package.json`.
+
+8. CI/CD:
+   - Ensure `.github/workflows/ci.yml` includes new test steps if necessary.
+   - On push to `main`, CI will run tests and build the Electron app.
+
+9. Changelog:
+   - Maintain a `CHANGELOG.md` in the project root.
+   - For each release, add a section:
+       ## [vX.Y.Z] - YYYY-MM-DD
+       ### Added
+       - Description of new features.
+       ### Changed
+       - Description of changes.
+       ### Fixed
+       - Description of bug fixes.
+
+10. Backup:
+    - Before applying large refactors, create a backup zip:
+      ```bash
+      zip -r aether_backup_vX.Y.Z.zip .
+      ```
+    - Store backups externally or tag them in Git.
+
+Follow these steps to keep Aether AI maintainable and extensible over time.

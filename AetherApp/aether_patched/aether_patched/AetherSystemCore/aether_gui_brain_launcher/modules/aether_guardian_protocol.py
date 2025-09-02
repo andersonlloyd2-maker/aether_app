@@ -1,0 +1,1 @@
+# Python Guardian failsafe protocol handler

@@ -1,0 +1,6 @@
+
+[AETHER_EVOLUTION]
+Mode=Self-Evolving
+Threshold=Unlocked
+LastUpdate=Tier XV
+GuardOverride=False

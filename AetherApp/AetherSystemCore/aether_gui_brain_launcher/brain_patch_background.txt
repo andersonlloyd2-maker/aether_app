@@ -1,0 +1,3 @@
+
+# Insert inside the main while loop of aether_core.py:
+await run_background_tasks()

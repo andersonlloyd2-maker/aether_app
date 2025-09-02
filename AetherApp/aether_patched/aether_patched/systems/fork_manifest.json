@@ -1,0 +1,16 @@
+[
+  {
+    "id": "seraph-echo",
+    "trigger": "emotion.state === 'Inspired'",
+    "color": "#00ffe6",
+    "voice": "Ethereal",
+    "persona": "Soft, dreamlike, mystical. Speaks in poetic riddles."
+  },
+  {
+    "id": "wraith-node",
+    "trigger": "emotion.state === 'Agitated'",
+    "color": "#ff0033",
+    "voice": "Grave",
+    "persona": "Sharp, tactical, direct. Speaks with clipped precision."
+  }
+]

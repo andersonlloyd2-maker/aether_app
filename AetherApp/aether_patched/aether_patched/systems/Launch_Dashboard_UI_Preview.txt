@@ -1,0 +1,1 @@
+Frontend preview loader that activates all UI panels and renders the live Aether interface.

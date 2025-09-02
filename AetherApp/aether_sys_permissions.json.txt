@@ -1,0 +1,4 @@
+// aether_sys_permissions.json
+{
+  "permissions": []
+}

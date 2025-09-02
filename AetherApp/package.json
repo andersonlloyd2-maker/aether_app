@@ -1,0 +1,24 @@
+{
+  "name": "aether-app",
+  "version": "1.0.0",
+  "description": "Aether Interface",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^37.1.0"
+  },
+  "dependencies": {
+    "@picovoice/porcupine-web-en-worker": "^2.1.7",
+    "auto-launch": "^5.0.6",
+    "chalk": "^5.4.1",
+    "diff": "^8.0.2",
+    "esprima": "^4.0.1",
+    "mic": "^2.1.2",
+    "node-record-lpcm16": "^1.0.1",
+    "ollama": "^0.5.16",
+    "say": "^0.16.0",
+    "uuid": "^11.1.0"
+  }
+}

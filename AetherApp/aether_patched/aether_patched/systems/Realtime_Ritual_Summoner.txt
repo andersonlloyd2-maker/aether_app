@@ -1,0 +1,1 @@
+Module for activating personal or archetypal rituals with visuals, tone, and echo linkage.

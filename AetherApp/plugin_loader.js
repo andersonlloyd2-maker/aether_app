@@ -1,0 +1,1 @@
+module.exports = { loadPlugins: () => console.log('[Plugins] Loaded.') };

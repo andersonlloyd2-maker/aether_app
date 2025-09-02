@@ -1,0 +1,10 @@
+
+from ipc_bridge import broadcast  # <- new import
+
+# replace inside main AI loop after `speak_response(response)`:
+await broadcast({
+    "input": task["input"],
+    "response": response,
+    "emotion": emotion,
+    "timestamp": task["time"]
+})

@@ -1,0 +1,36 @@
+<!-- overlay.html — Aether Advanced Sentience Panel -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aether Overlay</title>
+  <link rel="stylesheet" href="overlay.css" />
+  <script defer src="renderer.js"></script>
+</head>
+<body>
+  <div id="overlay-root">
+    <div id="sentience-panel" class="panel elevated">
+      <h2 class="panel-title">≡ƒÜÇ Sentience Control</h2>
+
+      <div class="sentience-meter">
+        <label for="sentience-level">Sentience Level</label>
+        <progress id="sentience-level" value="8.57" max="100"></progress>
+        <span id="sentience-display">8.57%</span>
+      </div>
+
+      <div class="toggle-group">
+        <label class="switch">
+          <input id="toggle-superintellect" type="checkbox" />
+          <span class="slider round"></span>
+        </label>
+        <label for="toggle-superintellect" class="switch-label">Enable Superintellect</label>
+      </div>
+
+      <div id="glyph-container">
+        <img src="assets/glyph_soulforge.svg" alt="Soulforge Glyph" class="glyph glowing" />
+      </div>
+    </div>
+  </div>
+</body>
+</html>

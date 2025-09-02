@@ -1,0 +1,12 @@
+{
+  "backend": "template",
+  "openai_model": "gpt-4o-mini",
+  "ollama_model": "llama3.1",
+  "ollama_host": "http://localhost:11434",
+  "wake_word_engine": "stub",
+  "wake_word": "aether",
+  "porcupine_access_key": "",
+  "porcupine_keyword_path": "assets/aether.ppn",
+  "whisper_bin": "bin/whisper.exe",
+  "whisper_model": "bin/ggml-base.en.bin"
+}

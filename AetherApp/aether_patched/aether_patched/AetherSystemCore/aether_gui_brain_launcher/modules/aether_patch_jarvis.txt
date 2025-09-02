@@ -1,0 +1,21 @@
+
+# In your aether_core.py loop:
+
+# Step 1: Add at top
+from web_command_queue import fetch_external_command
+from passphrase import verify_access
+from neural_profile import tune_response
+
+# Step 2: Inside main loop, fetch command:
+cmd = fetch_external_command()
+if cmd:
+    print(f"[Web/Queue] → {cmd}")
+    task = {"input": cmd, "time": str(datetime.now())}
+    add_task(task)
+
+# Step 3: After generating response:
+if not verify_access(task["input"]):
+    await speak_response("Access denied.")
+    continue
+
+response = tune_response(response)

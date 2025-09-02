@@ -1,0 +1,14 @@
+{
+  "name": "aether-app",
+  "version": "1.0.0",
+  "description": "Aether Ascension Live Interface",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "author": "Adrien",
+  "license": "ISC",
+  "dependencies": {
+    "electron": "^28.1.0"
+  }
+}

@@ -1,0 +1,2 @@
+// In your main.js or runtime_lifecycle.js, ensure this line is added near the bottom to enable the ASRE thought system:
+require('./systems/asre_loop');

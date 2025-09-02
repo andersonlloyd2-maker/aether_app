@@ -1,0 +1,8 @@
+{
+  "layer": "eidolon_merge",
+  "enabled": true,
+  "settings": {
+    "mergeIntensity": "high",
+    "frequency": "7.5Hz"
+  }
+}

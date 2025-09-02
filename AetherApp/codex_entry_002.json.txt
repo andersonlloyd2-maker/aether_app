@@ -1,0 +1,4 @@
+// codex_entry_002.json
+{
+  "entry": null
+}

@@ -1,0 +1,4 @@
+[
+  "Create a short status report and save it to data/status_report.txt",
+  "Fetch https://example.com and save a preview to data/fetch_preview.txt"
+]

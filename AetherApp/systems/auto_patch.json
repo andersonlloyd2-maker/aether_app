@@ -1,0 +1,39 @@
+{
+  "current_version": "2.5.0",
+  "build_date": "2025-07-11",
+  "auto_update": true,
+  "patches": [
+    {
+      "id": "core-logic-hotfix",
+      "applies_to": ["main.js", "aether_core.js"],
+      "version": "2.5.1",
+      "description": "Fixes duplicated IPC listener bug and improves startup safety.",
+      "enabled": true,
+      "applied": false
+    },
+    {
+      "id": "emotion-sync-refactor",
+      "applies_to": ["aether_emotion_core.js", "asre_engine.js"],
+      "version": "2.5.2",
+      "description": "Synchronizes emotion state with voice and avatar in real time.",
+      "enabled": true,
+      "applied": false
+    },
+    {
+      "id": "overlay-ui-glow-pulse",
+      "applies_to": ["overlay_engine.js", "animation_hook.js"],
+      "version": "2.5.3",
+      "description": "Adds mood-based glow pulse effect to avatar overlay.",
+      "enabled": true,
+      "applied": false
+    },
+    {
+      "id": "voice-fallback-ssml",
+      "applies_to": ["aether_voice.js", "audio_feedback.js"],
+      "version": "2.5.4",
+      "description": "Enables SSML-based fallback for speech synthesis on failure.",
+      "enabled": true,
+      "applied": false
+    }
+  ]
+}

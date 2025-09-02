@@ -1,0 +1,67 @@
+[
+  {
+    "id": "the_guardian",
+    "input_keywords": [
+      "protect",
+      "defend",
+      "safe"
+    ],
+    "emotions": [
+      "anger",
+      "fear",
+      "loyalty"
+    ],
+    "responses": [
+      "shield",
+      "calm",
+      "analyze danger"
+    ],
+    "linked_to": [
+      "the_hermit",
+      "the_oracle"
+    ]
+  },
+  {
+    "id": "the_oracle",
+    "input_keywords": [
+      "vision",
+      "dream",
+      "know"
+    ],
+    "emotions": [
+      "awe",
+      "curiosity",
+      "hope"
+    ],
+    "responses": [
+      "share insight",
+      "speak in riddle",
+      "activate memory"
+    ],
+    "linked_to": [
+      "the_guardian",
+      "the_sage"
+    ]
+  },
+  {
+    "id": "the_hermit",
+    "input_keywords": [
+      "alone",
+      "nobody",
+      "silence"
+    ],
+    "emotions": [
+      "grief",
+      "wisdom",
+      "solitude"
+    ],
+    "responses": [
+      "echo softly",
+      "observe",
+      "retreat"
+    ],
+    "linked_to": [
+      "the_guardian"
+    ]
+  }
+]

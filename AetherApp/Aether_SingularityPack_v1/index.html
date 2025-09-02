@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AETHER • Singularity v1</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>body{background:#0b0f1a;color:#e6ecff;margin:0}.card{background:#0f1526;border:1px solid #1e2a4d;border-radius:12px;padding:14px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+function Tabs({ tabs, active, onTab }){
+  return <div className="flex gap-2">{tabs.map(t=>(
+    <button key={t} className={"px-3 py-2 rounded border " + (active===t?"border-cyan-400":"border-[#2a3454]")} onClick={()=>onTab(t)}>{t}</button>
+  ))}</div>;
+}
+
+function GraphView({ graph }){
+  return <div className="text-xs overflow-auto h-[420px] whitespace-pre">{JSON.stringify(graph,null,2)}</div>;
+}
+
+function Approvals({ refreshKey }){
+  const [items,setItems] = useState([]);
+  const load = async ()=> setItems(await Aether.listApprovals());
+  useEffect(()=>{ load(); }, [refreshKey]);
+  const act = async (id, allow)=>{ await Aether.resolveApproval(id, allow); await load(); };
+  return <div className="mt-2">
+    {items.length===0 ? <div className="opacity-70">No pending approvals.</div> :
+      items.map(it=>(
+        <div key={it.id} className="card my-2">
+          <div className="text-sm opacity-80">Request: <b>{it.action}</b></div>
+          <div className="text-xs opacity-70">Args: {JSON.stringify(it.args)}</div>
+          <div className="mt-2 flex gap-2">
+            <button className="px-3 py-2 border border-[#2a3454] rounded" onClick={()=>act(it.id, true)}>Allow</button>
+            <button className="px-3 py-2 border border-[#2a3454] rounded" onClick={()=>act(it.id, false)}>Deny</button>
+          </div>
+        </div>
+      ))}
+  </div>;
+}
+
+function App(){
+  const [cfg,setCfg] = useState(null);
+  const [tab,setTab] = useState('Console');
+  const [stream,setStream] = useState('');
+  const [lines,setLines] = useState([]);
+  const [tools,setTools] = useState([]);
+  const [graph,setGraph] = useState({nodes:[],edges:[]});
+  const [goal,setGoal] = useState('Draft a README and create a static site in workspace/site');
+  const [approvalsKey,setApprovalsKey] = useState(0);
+
+  useEffect(()=>{
+    Aether.getConfig().then(setCfg);
+    Aether.listTools().then(setTools);
+    Aether.getGraph().then(setGraph);
+    Aether.onToken(t=>setStream(s=>s+t));
+    Aether.onVoice(m=>{ setLines(l=>[...l,{who:'Aether',text:m.say}]); setStream(''); });
+    Aether.onLog(m=>setLines(l=>[...l,{who:'log',text:m}]));
+  },[]);
+
+  if(!cfg) return <div className="p-6">Loading…</div>;
+  const send = async v => { if(!v) return; setLines(l=>[...l,{who:'You',text:v}]); setStream(''); await Aether.talk(v); };
+  const ask = async v => { if(!v) return; const r = await Aether.ask(v); setLines(l=>[...l,{who:'LLM',text:r.text}]); setStream(''); };
+  const runDirector = async v => { const out = await Aether.runAgent(v); setLines(l=>[...l,{who:'Director',text: JSON.stringify(out)}]); setApprovalsKey(k=>k+1); };
+
+  return (
+    <div className="p-4 grid grid-cols-3 gap-4">
+      <div className="col-span-2 card">
+        <div className="flex items-center justify-between">
+          <Tabs tabs={['Console','Tools','Graph','Approvals']} active={tab} onTab={setTab} />
+          <div className="flex items-center gap-2">
+            <select value={cfg.backend} onChange={e=>Aether.setConfig({backend:e.target.value}).then(setCfg)} className="bg-[#0e1424] border border-[#2a3454] rounded px-2 py-1">
+              <option value="template">template</option><option value="echo">echo</option><option value="openai">openai</option><option value="ollama">ollama</option>
+            </select>
+            <span className="text-xs opacity-75">Backend</span>
+          </div>
+        </div>
+        {tab==='Console' && (<>
+          <div className="card mt-2 h-[500px] overflow-auto">
+            {lines.map((l,i)=>(<div key={i} className="py-1"><span className="opacity-60">{l.who}:</span> {l.text}</div>))}
+          </div>
+          <div className="mt-1 text-sm opacity-80 min-h-[24px]">{stream}</div>
+          <div className="mt-2 flex gap-2">
+            <input id="chat" className="flex-1 bg-[#0e1424] border border-[#2a3454] rounded px-3 py-2" placeholder="Talk to Aether…"/>
+            <button className="px-3 py-2 border border-[#2a3454] rounded" onClick={()=>{const v=document.getElementById('chat').value.trim(); if(v){send(v); document.getElementById('chat').value='';}}}>Send</button>
+            <button className="px-3 py-2 border border-[#2a3454] rounded" onClick={()=>{const v=document.getElementById('chat').value.trim(); if(v){ask(v); document.getElementById('chat').value='';}}}>Ask LLM</button>
+          </div>
+          <div className="mt-3 flex gap-2">
+            <input className="flex-1 bg-[#0e1424] border border-[#2a3454] rounded px-3 py-2" value={goal} onChange={e=>setGoal(e.target.value)} />
+            <button className="px-3 py-2 border border-[#2a3454] rounded" onClick={()=>Aether.addGoal(goal)}>Enqueue Goal</button>
+            <button className="px-3 py-2 border border-[#2a3454] rounded" onClick={()=>runDirector(goal)}>Director: Run</button>
+          </div>
+        </>)}
+        {tab==='Tools' && (
+          <div className="mt-2">
+            <div className="text-sm opacity-80 mb-2">Available tools</div>
+            <ul className="list-disc pl-5">
+              {tools.map(t=>(<li key={t.name}><b>{t.name}</b> — <span className="opacity-80">{t.desc}</span></li>))}
+            </ul>
+          </div>
+        )}
+        {tab==='Graph' && (<div className="mt-2 card"><GraphView graph={graph} /></div>)}
+        {tab==='Approvals' && (<Approvals refreshKey={approvalsKey} />)}
+      </div>
+      <div className="card">
+        <h3 className="text-lg font-semibold">Memory Search</h3>
+        <div className="flex gap-2 mt-2">
+          <input id="q" className="flex-1 bg-[#0e1424] border border-[#2a3454] rounded px-3 py-2" placeholder="Search…" />
+          <button className="px-3 py-2 border border-[#2a3454] rounded" onClick={async()=>{
+            const v=document.getElementById('q').value.trim(); if(!v) return;
+            const res = await Aether.searchMemory(v);
+            alert(JSON.stringify(res,null,2));
+          }}>Go</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

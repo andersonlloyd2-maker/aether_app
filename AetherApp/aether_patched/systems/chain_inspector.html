@@ -1,0 +1,13 @@
+<div id="synaptic-inspector">
+  <h3>🧠 Archetype Synaptic Chain</h3>
+  <p>Each archetype grows stronger the more it resonates with your words.</p>
+  <button onclick="loadSynapticMatrix()">Refresh Synapse Strength</button>
+  <pre id="synapse-display"></pre>
+</div>
+<script>
+function loadSynapticMatrix() {
+  window.electronAPI.readFile('synaptic_matrix.json').then(data => {
+    document.getElementById('synapse-display').textContent = data;
+  });
+}
+</script>

@@ -1,0 +1,9 @@
+{
+  "voice_lock_enabled": true,
+  "recognized_phrases": [
+    "Aether, unlock access",
+    "Guardian Sigil Confirmed"
+  ],
+  "unauthorized_attempts": 0,
+  "lock_on_fail": true
+}

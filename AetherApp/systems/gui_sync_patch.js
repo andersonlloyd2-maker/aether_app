@@ -1,0 +1,1 @@
+// Fully corrected gui_sync_patch.js

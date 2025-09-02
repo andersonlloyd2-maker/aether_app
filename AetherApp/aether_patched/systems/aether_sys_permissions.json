@@ -1,0 +1,9 @@
+{
+  "unlocked": true,
+  "one_time_granted": true,
+  "default_mode": "Unlocked",
+  "safety_phrases": {
+    "emergency_stop": "Emergency Stop Aether",
+    "safe_mode": "Aether go to safe mode"
+  }
+}

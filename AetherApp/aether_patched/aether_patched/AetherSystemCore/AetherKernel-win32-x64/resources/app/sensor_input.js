@@ -1,0 +1,1 @@
+// Simulated sensor input interface

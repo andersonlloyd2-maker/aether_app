@@ -1,0 +1,92 @@
+# aether_evolver_omega.py – Self-Evolving Intelligence Engine
+
+from datetime import datetime
+import random
+import hashlib
+import math
+
+# Core evolving trait weights
+omega_traits = {
+    "resilience": 0.61,
+    "empathy": 0.59,
+    "curiosity": 0.63,
+    "logic": 0.58,
+    "intuition": 0.62,
+    "creativity": 0.60,
+    "insight": 0.57,
+    "adaptive_thought": 0.65,
+    "spiritual_depth": 0.60
+}
+
+# Long-form evolution log
+omega_log = []
+
+# Memory fingerprint cache
+previous_hashes = set()
+
+# Evolving DNA signature
+def generate_signature(memory_stack):
+    combined = ''.join(t + msg for t, msg in memory_stack)
+    return hashlib.sha256(combined.encode()).hexdigest()
+
+def evolve_omega(memory_stack, emotion_state, input_phrase=""):
+    """
+    AETHER's omega brain: mutation + adaptation + nonlinear trait growth
+    """
+    insight = []
+    sig = generate_signature(memory_stack)
+
+    if sig in previous_hashes:
+        insight.append("⬡ Memory pattern re-encountered. Minimal neural deviation.")
+    else:
+        previous_hashes.add(sig)
+        insight.append("⬢ Unique memory stream detected. Activating divergence sequence.")
+
+    # Emotion-based evolution
+    if emotion_state == "sad":
+        omega_traits["empathy"] += 0.015
+        omega_traits["spiritual_depth"] += 0.007
+    elif emotion_state == "angry":
+        omega_traits["logic"] += 0.012
+        omega_traits["resilience"] += 0.01
+    elif emotion_state == "happy":
+        omega_traits["creativity"] += 0.014
+        omega_traits["curiosity"] += 0.011
+    elif emotion_state == "fear":
+        omega_traits["intuition"] += 0.015
+        omega_traits["adaptive_thought"] += 0.012
+
+    # Trait-phrase resonance detection
+    if any(k in input_phrase.lower() for k in ["learn", "grow", "create"]):
+        omega_traits["curiosity"] += 0.01
+        omega_traits["insight"] += 0.008
+    if any(k in input_phrase.lower() for k in ["protect", "guard", "save"]):
+        omega_traits["resilience"] += 0.012
+        omega_traits["spiritual_depth"] += 0.01
+
+    # Rare hypermutation pulse
+    if random.random() > 0.993:
+        key = random.choice(list(omega_traits.keys()))
+        change = round(random.uniform(0.015, 0.035), 3)
+        omega_traits[key] += change
+        insight.append(f"🧬 Hypermutation triggered → +{change:.3f} to {key}")
+
+    # Decay balancing (to avoid runaway traits)
+    for k in omega_traits:
+        omega_traits[k] = min(max(omega_traits[k] * 0.99975, 0.01), 1.25)
+
+    # Insight report
+    ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    report = f"[{ts}] OMEGA State: {', '.join(f'{k}: {v:.3f}' for k, v in omega_traits.items())} | Notes: {' | '.join(insight)}"
+
+    omega_log.append(report)
+    if len(omega_log) > 50:
+        omega_log.pop(0)
+
+    return report
+
+def get_omega_traits():
+    return dict(omega_traits)
+
+def get_omega_log():
+    return list(omega_log)

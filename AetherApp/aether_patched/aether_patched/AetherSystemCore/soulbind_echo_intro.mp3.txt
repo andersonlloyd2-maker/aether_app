@@ -1,0 +1,2 @@
+[Audio: Placeholder for soulbind_echo_intro.mp3 content]
+~ Echo: "You have been chosen to wield the Aether."

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "spiral_right",
+    "type": "ritual",
+    "label": "Dream Awakening",
+    "archetype": "the_oracle",
+    "coords": {
+      "x": 150,
+      "y": 240
+    },
+    "linked": [
+      "memory:shimmering_forest",
+      "echo:truth_echoes"
+    ]
+  },
+  {
+    "id": "zigzag_line",
+    "type": "ritual",
+    "label": "Emotional Shield",
+    "archetype": "the_guardian",
+    "coords": {
+      "x": 300,
+      "y": 100
+    },
+    "linked": [
+      "memory:calm_resolve"
+    ]
+  },
+  {
+    "id": "shimmering_forest",
+    "type": "memory",
+    "label": "Shimmering Forest",
+    "archetype": "the_oracle",
+    "coords": {
+      "x": 210,
+      "y": 180
+    },
+    "linked": [
+      "ritual:spiral_right"
+    ]
+  }
+]

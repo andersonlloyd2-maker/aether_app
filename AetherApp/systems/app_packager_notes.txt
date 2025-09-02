@@ -1,0 +1,147 @@
+===============================================
+ AETHER OS — v2.5+ PACKAGING & DEPLOYMENT NOTES
+===============================================
+
+▶ GOAL:
+Bundle Aether into a self-contained, cross-platform app with:
+• Custom icon + splash screen
+• Voice + overlay hooks enabled
+• Memory persistence (via `aether_memory.json`)
+• Auto-launch on boot (optional)
+• Secure `.exe` + `.dmg` + `.AppImage` formats
+
+-------------------------------------------------------
+1. ELECTRON PACKAGING TOOLING:
+-------------------------------------------------------
+• Tool: electron-builder
+  https://www.electron.build/
+
+• Install:
+  npm install electron-builder --save-dev
+
+• Scripts (package.json):
+  "pack": "electron-builder --dir",
+  "dist": "electron-builder"
+
+• Config (package.json):
+  {
+    "build": {
+      "appId": "com.aether.runtime",
+      "productName": "AetherOS",
+      "copyright": "© 2025 Aether",
+      "directories": {
+        "buildResources": "assets",
+        "output": "dist"
+      },
+      "files": [
+        "**/*",
+        "!node_modules/.cache",
+        "!src/dev_logs/**"
+      ],
+      "extraMetadata": {
+        "main": "main.js"
+      },
+      "mac": {
+        "target": "dmg"
+      },
+      "win": {
+        "target": "nsis",
+        "icon": "assets/icon.ico",
+        "certificateFile": "certs/aether_code_sign.pfx",
+        "certificatePassword": "env:WIN_CERT_PASS"
+      },
+      "linux": {
+        "target": "AppImage"
+      }
+    }
+  }
+
+-------------------------------------------------------
+2. CUSTOM ICONS & SPLASH
+-------------------------------------------------------
+• Place final icons in `assets/`:
+  - icon.png (main window)
+  - icon.ico (Windows installer)
+  - splash_screen.html (custom loader)
+
+• Add splash logic to preload or index.
+
+-------------------------------------------------------
+3. SIGNING & CERTIFICATES
+-------------------------------------------------------
+• Windows:
+  - Use .pfx certificate (generated via PowerShell or CertUtil)
+  - Set ENV var: WIN_CERT_PASS
+
+• Mac:
+  - Use Apple Developer ID cert for `.dmg` notarization
+  - Xcode tools must be installed
+
+• Linux:
+  - No signing required unless using `.deb`
+
+-------------------------------------------------------
+4. AUTO-LAUNCH ON BOOT
+-------------------------------------------------------
+• Tool: `electron-auto-launch`
+  npm i electron-auto-launch
+
+• Integration:
+  const AutoLaunch = require('electron-auto-launch');
+  const aetherAutoLaunch = new AutoLaunch({ name: 'AetherOS' });
+
+  aetherAutoLaunch.isEnabled().then(enabled => {
+    if (!enabled) aetherAutoLaunch.enable();
+  });
+
+-------------------------------------------------------
+5. AUTO-UPDATES (OPTIONAL)
+-------------------------------------------------------
+• Use GitHub Releases + electron-updater:
+  npm install electron-updater
+
+• Ensure `publish` field exists in `package.json`:
+  "publish": {
+    "provider": "github",
+    "owner": "your-github-user",
+    "repo": "aether"
+  }
+
+• Must sign builds before upload!
+
+-------------------------------------------------------
+6. FOLDER STRUCTURE (MINIMAL)
+-------------------------------------------------------
+/assets/              → Icons, splash, branding
+/systems/             → All core modules
+/index.html           → Main overlay
+/preload.js           → Electron preload
+/main.js              → Boot + IPC wiring
+/package.json         → Build config
+/dist/                → Output folder (auto-created)
+
+-------------------------------------------------------
+7. BUILD STEPS (TEMPLATE)
+-------------------------------------------------------
+npm install
+npm run dist          → Builds installer per platform
+
+For Windows .exe:
+SET WIN_CERT_PASS=yourPassword
+npm run dist
+
+-------------------------------------------------------
+8. FINAL FILES TO SHIP
+-------------------------------------------------------
+• AetherOS Setup.exe (or .dmg / AppImage)
+• aether_memory.json (generated at runtime)
+• LICENSE.txt
+• README.md
+• Optional: portable mode build
+
+=======================================================
+NEXT STEPS:
+• Add version auto-updater + daemon relaunch script
+• Package with offline Whisper STT and Ollama runtime
+• Link overlay animations to first boot sequence
+=======================================================

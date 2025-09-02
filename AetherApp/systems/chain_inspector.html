@@ -1,0 +1,93 @@
+<!-- === chain_inspector.html — Aether Diagnostic: Thought Chain Inspector === -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Aether Thought Chain Inspector</title>
+  <style>
+    body {
+      background-color: #0a0a0a;
+      color: #e0e0e0;
+      font-family: "Courier New", Courier, monospace;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #00ffe7;
+      font-size: 1.8rem;
+      border-bottom: 1px solid #444;
+      padding-bottom: 10px;
+    }
+
+    .chain-log {
+      background-color: #111;
+      padding: 15px;
+      border: 1px solid #333;
+      border-radius: 6px;
+      height: 70vh;
+      overflow-y: scroll;
+      white-space: pre-wrap;
+      font-size: 0.95rem;
+    }
+
+    .chain-log span.label {
+      color: #ffaa00;
+    }
+
+    .chain-log span.value {
+      color: #00ffe7;
+    }
+
+    #refreshBtn {
+      margin-top: 15px;
+      padding: 8px 12px;
+      background-color: #1a1a1a;
+      color: #00ffe7;
+      border: 1px solid #333;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    #refreshBtn:hover {
+      background-color: #111;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🧠 Aether — Thought Chain Inspector</h1>
+
+  <div class="chain-log" id="chainLog">
+    Loading thought chain...
+  </div>
+
+  <button id="refreshBtn">🔁 Refresh Thought Chain</button>
+
+  <script>
+    const { ipcRenderer } = window.electron || require('electron');
+
+    async function loadThoughtChain() {
+      const data = await ipcRenderer.invoke('get-thought-chain');
+      const logContainer = document.getElementById('chainLog');
+
+      if (!data || !Array.isArray(data)) {
+        logContainer.innerText = '⚠️ No thought chain data found.';
+        return;
+      }
+
+      logContainer.innerHTML = data.map((entry, idx) => `
+        <div>
+          <span class="label">#${idx + 1} —</span>
+          <span class="value">${entry.prompt || 'N/A'}</span><br>
+          <span style="color: #888">↳ ${entry.response || '[no response]'}</span>
+          <hr style="border-color: #222;">
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('refreshBtn').addEventListener('click', loadThoughtChain);
+    window.onload = loadThoughtChain;
+  </script>
+
+</body>
+</html>

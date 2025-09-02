@@ -1,0 +1,28 @@
+<!-- aether_face.svg — Aether Avatar Base -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 200 200">
+  <defs>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3.5" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Head Circle -->
+  <circle cx="100" cy="100" r="80" fill="#111" stroke="#00f0ff" stroke-width="4" filter="url(#glow)" />
+
+  <!-- Eyes -->
+  <circle id="eye-left" cx="70" cy="80" r="10" fill="#0ff" />
+  <circle id="eye-right" cx="130" cy="80" r="10" fill="#0ff" />
+
+  <!-- Mouth -->
+  <path id="mouth" d="M70 130 Q100 160 130 130" stroke="#0ff" stroke-width="4" fill="none" />
+
+  <!-- Overlay indicator (for emotion expressions) -->
+  <circle cx="100" cy="30" r="10" fill="#0ff" id="status-orb" />
+
+  <!-- Expression label (invisible but dynamic) -->
+  <text x="100" y="190" font-size="12" text-anchor="middle" fill="#0ff" font-family="monospace" id="expression-text">neutral</text>
+</svg>

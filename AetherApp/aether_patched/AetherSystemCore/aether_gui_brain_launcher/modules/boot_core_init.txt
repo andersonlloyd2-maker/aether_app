@@ -1,0 +1,3 @@
+AETHER_BOOT: Tier XVII ready
+TRUSTED_CREATOR_ID=adrien_lloyd
+AUTO_LOAD=TRUE

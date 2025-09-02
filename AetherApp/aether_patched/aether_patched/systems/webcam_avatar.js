@@ -1,0 +1,1 @@
+module.exports.init = () => console.log('[webcam_avatar] Avatar rendering online');

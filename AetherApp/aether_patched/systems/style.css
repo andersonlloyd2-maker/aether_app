@@ -1,0 +1,16 @@
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #0f0f1a;
+  color: #f0f0ff;
+  margin: 0;
+  padding: 40px;
+}
+#output {
+  background: #111122;
+  padding: 20px;
+  height: 200px;
+  overflow-y: auto;
+}
+.input-controls {
+  margin-top: 20px;
+}

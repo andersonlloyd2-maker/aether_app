@@ -1,0 +1,94 @@
+/* === Base Structure === */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  transition: all 0.5s ease-in-out;
+}
+
+/* === Console UI === */
+#aether-console {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  overflow-y: auto;
+  font-size: 1rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  background-image: var(--bg-pattern);
+}
+
+/* === Command Input === */
+#aether-input-container {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem;
+  background-color: var(--input-bg);
+  border-top: 1px solid var(--accent-color);
+}
+
+#aether-command {
+  flex-grow: 1;
+  font-size: 1rem;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--input-field);
+  color: var(--input-text);
+  outline: none;
+}
+
+/* === Buttons === */
+.aether-button {
+  margin-left: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  border-radius: 6px;
+  background-color: var(--accent-color);
+  color: white;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.aether-button:hover {
+  background-color: var(--accent-hover);
+}
+
+/* === THEME: Light === */
+body.light {
+  --bg-color: #f9f9fb;
+  --text-color: #2b2b2b;
+  --accent-color: #3498db;
+  --accent-hover: #2d82c7;
+  --input-bg: #e6e6ec;
+  --input-field: #ffffff;
+  --input-text: #222;
+  --bg-pattern: none;
+}
+
+/* === THEME: Dark === */
+body.dark {
+  --bg-color: #121212;
+  --text-color: #e0e0e0;
+  --accent-color: #6d83f2;
+  --accent-hover: #4a5fdb;
+  --input-bg: #1e1e1e;
+  --input-field: #292929;
+  --input-text: #f5f5f5;
+  --bg-pattern: none;
+}
+
+/* === THEME: Cosmic (Default Aether) === */
+body.cosmic {
+  --bg-color: #0d0d1a;
+  --text-color: #d2d6ff;
+  --accent-color: #8a2be2;
+  --accent-hover: #6f20c3;
+  --input-bg: #1c1c3a;
+  --input-field: #2e2e55;
+  --input-text: #ffffff;
+  --bg-pattern: radial-gradient(circle at center, #222244 0%, #0d0d1a 100%);
+}

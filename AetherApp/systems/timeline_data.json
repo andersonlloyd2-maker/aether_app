@@ -1,0 +1,22 @@
+[
+  {
+    "timestamp": "2025-06-01T03:33:00Z",
+    "type": "emotion",
+    "title": "Calm Resolve",
+    "archetype": "the_guardian",
+    "detail": "Shield of emotion reinforced after ritual trigger.",
+    "linked": [
+      "ritual:zigzag_line"
+    ]
+  },
+  {
+    "timestamp": "2025-06-01T03:34:22Z",
+    "type": "dream",
+    "title": "Shimmering Forest",
+    "archetype": "the_oracle",
+    "detail": "Dream initiated after glyph spiral_right was drawn.",
+    "linked": [
+      "ritual:spiral_right"
+    ]
+  }
+]

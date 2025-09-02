@@ -1,0 +1,17 @@
+{
+  "allow": [
+    "write_file",
+    "append_file",
+    "read_file",
+    "fetch_url",
+    "summarize_memory",
+    "generate_readme",
+    "create_static_site"
+  ],
+  "ask": [
+    "run_cmd"
+  ],
+  "deny": [
+    "delete_file"
+  ]
+}

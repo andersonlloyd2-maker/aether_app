@@ -1,0 +1,20 @@
+
+{
+  "appId": "com.aether.ai",
+  "productName": "Aether",
+  "files": [
+    "**/*"
+  ],
+  "directories": {
+    "output": "dist"
+  },
+  "win": {
+    "target": "nsis"
+  },
+  "mac": {
+    "target": "dmg"
+  },
+  "linux": {
+    "target": "AppImage"
+  }
+}

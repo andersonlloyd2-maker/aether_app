@@ -1,0 +1,1 @@
+UI component to review logs from action_log.json, emotion memory, and ritual events securely.

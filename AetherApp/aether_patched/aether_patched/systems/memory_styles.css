@@ -1,0 +1,8 @@
+#timeline-canvas circle:hover {
+  stroke: #fff;
+  stroke-width: 2;
+  cursor: pointer;
+}
+#memory-detail {
+  font-family: 'Consolas', monospace;
+}

@@ -1,0 +1,1 @@
+module.exports.init = () => console.log('[tts_output] Speaking initialized');

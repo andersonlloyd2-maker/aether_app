@@ -1,0 +1,14 @@
+#synaptic-inspector {
+  font-family: monospace;
+  background: #0f0f0f;
+  color: #ddd;
+  padding: 10px;
+  border-radius: 10px;
+}
+#synaptic-inspector button {
+  background: #222;
+  color: #ccc;
+  border: none;
+  padding: 5px 10px;
+  cursor: pointer;
+}

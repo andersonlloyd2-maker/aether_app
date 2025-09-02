@@ -1,0 +1,59 @@
+<!-- === voice_ui.html – Real-Time Voice Input Feedback Panel for AETHER === -->
+<div id="voice-feedback-container">
+  <div id="voice-status">🎙️ Voice Status: <span id="mic-status">Idle</span></div>
+  <div id="voice-transcript">💬 Transcript: <em>Awaiting input...</em></div>
+  <div id="speech-confidence">🔎 Confidence: <span id="confidence-score">0%</span></div>
+  <div id="audio-waveform"></div>
+</div>
+
+<style>
+#voice-feedback-container {
+  background: rgba(12, 12, 24, 0.9);
+  color: #b4f0f0;
+  padding: 1rem;
+  border: 2px solid #69c;
+  border-radius: 1rem;
+  margin-top: 1rem;
+  box-shadow: 0 0 10px #3fc;
+  font-family: 'Courier New', Courier, monospace;
+  animation: pulseFade 2s ease-in-out infinite alternate;
+}
+
+#voice-status, #voice-transcript, #speech-confidence {
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+#mic-status {
+  font-weight: bold;
+  color: #8fd;
+}
+
+#confidence-score {
+  font-weight: bold;
+  color: #fffa90;
+}
+
+#audio-waveform {
+  height: 60px;
+  background: repeating-linear-gradient(
+    to right,
+    #0ff 0px,
+    #0ff 2px,
+    transparent 2px,
+    transparent 4px
+  );
+  animation: waveMove 1s linear infinite;
+}
+
+@keyframes waveMove {
+  from { background-position: 0 0; }
+  to { background-position: 40px 0; }
+}
+
+@keyframes pulseFade {
+  from { box-shadow: 0 0 10px #3fc; }
+  to { box-shadow: 0 0 20px #69f; }
+}
+</style>

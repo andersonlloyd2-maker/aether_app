@@ -1,0 +1,6 @@
+{
+  "backend": "template",
+  "openai_model": "gpt-4o-mini",
+  "ollama_model": "llama3.1",
+  "ollama_host": "http://localhost:11434"
+}

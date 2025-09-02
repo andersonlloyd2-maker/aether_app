@@ -1,0 +1,8 @@
+To compile Aether as a standalone app:
+1. Use Electron Builder
+2. Include Node.js modules + renderer
+3. Auto-detect OS and include:
+   - Mac DMG
+   - Windows EXE (NSIS)
+   - Linux AppImage
+4. Embed soulkey, launcher UI, voice drivers

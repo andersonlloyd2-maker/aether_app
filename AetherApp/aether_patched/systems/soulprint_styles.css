@@ -1,0 +1,12 @@
+#soulprint-map {
+  color: #eee;
+  font-family: 'Courier New', monospace;
+}
+#soulprint-canvas circle {
+  stroke: #fff;
+  stroke-width: 1;
+  cursor: pointer;
+}
+#soulprint-canvas circle:hover {
+  stroke-width: 2;
+}

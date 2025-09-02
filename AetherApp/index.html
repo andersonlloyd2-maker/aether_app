@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Aether • Phase 6.1</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style> body{background:#0b0f1a;color:#e6ecff;margin:0} .card{background:#0f1526;border:1px solid #1e2a4d;border-radius:12px;padding:14px} button,input,select{background:#0e1424;border:1px solid #2a3454;color:#e6ecff;border-radius:8px;padding:8px 10px} </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    function useTrace(){
+      const [trace,setTrace] = useState([]);
+      useEffect(()=>{
+        const id = setInterval(async ()=>{ const t = await Aether.getTrace(); setTrace(t.slice(-400)); }, 700);
+        return ()=>clearInterval(id);
+      },[]);
+      return trace;
+    }
+
+    function WebGPUAvatar({ emotion }){
+      const canvasRef = useRef(null);
+      useEffect(()=>{
+        const canvas = canvasRef.current;
+        if (!('gpu' in navigator)) { canvas.dataset.fallback='webgl'; return; }
+        let device, context, format, module, pipeline, animation;
+        (async () => {
+          const adapter = await navigator.gpu.requestAdapter();
+          device = await adapter.requestDevice();
+          context = canvas.getContext('webgpu');
+          format = navigator.gpu.getPreferredCanvasFormat();
+          context.configure({ device, format });
+          const shader = `@group(0) @binding(0) var<uniform> t: f32;
+            @group(0) @binding(1) var<uniform> mood: f32;
+            struct VSOut { @builtin(position) pos: vec4<f32>; @location(0) uv: vec2<f32>; };
+            @vertex fn vs(@builtin(vertex_index) vid: u32) -> VSOut {
+              var pos = array<vec2<f32>,3>(vec2<f32>(-1.0,-1.0), vec2<f32>(3.0,-1.0), vec2<f32>(-1.0,3.0));
+              var out: VSOut;
+              out.pos = vec4<f32>(pos[vid], 0.0, 1.0);
+              out.uv = pos[vid];
+              return out;
+            }
+            @fragment fn fs(in: VSOut) -> @location(0) vec4<f32> {
+              let u = in.uv;
+              let d = length(u);
+              let speed = 0.8 + mood*2.5;
+              let ring = 0.04 / abs(0.6 + 0.15*sin(t*speed) - d);
+              let glow = 0.02 / abs(0.9 - d);
+              let hue = 0.55 - mood*0.45; // blue -> red with mood
+              let col = vec3(hue, 0.8, 1.0);
+              // simple HSV-ish to RGB-ish mapping
+              let c = vec3(col.x, col.y, col.z);
+              return vec4(ring*c.yyy + glow*c.xxx, 1.0);
+            }`;
+          module = device.createShaderModule({ code: shader });
+          pipeline = device.createRenderPipeline({
+            layout: 'auto',
+            vertex: { module, entryPoint:'vs' },
+            fragment: { module, entryPoint:'fs', targets:[{ format }] }
+          });
+          const tBuf = device.createBuffer({ size:4, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+          const mBuf = device.createBuffer({ size:4, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+          const bind = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries:[
+            { binding:0, resource:{ buffer: tBuf } },
+            { binding:1, resource:{ buffer: mBuf } },
+          ]});
+          const render = () => {
+            const w = canvas.clientWidth * devicePixelRatio;
+            const h = canvas.clientHeight * devicePixelRatio;
+            canvas.width = w; canvas.height = h;
+            const enc = device.createCommandEncoder();
+            const pass = enc.beginRenderPass({ colorAttachments:[ { view: context.getCurrentTexture().createView(), loadOp:'clear', clearValue:{r:0.05,g:0.08,b:0.16,a:1}, storeOp:'store' } ] });
+            const t = performance.now()/1000;
+            device.queue.writeBuffer(tBuf, 0, new Float32Array([t]));
+            const mood = emotion==='excited'?1: emotion==='focused'?0.6: emotion==='curious'?0.4: emotion==='calm'?0.2: 0.3;
+            device.queue.writeBuffer(mBuf, 0, new Float32Array([mood]));
+            pass.setPipeline(pipeline);
+            pass.setBindGroup(0, bind);
+            pass.draw(3,1,0,0);
+            pass.end();
+            device.queue.submit([enc.finish()]);
+            animation = requestAnimationFrame(render);
+          };
+          render();
+        })();
+        return ()=>cancelAnimationFrame(animation);
+      }, [emotion]);
+      return <canvas ref={canvasRef} style={{width:'100%',height:'280px',borderRadius:'12px'}} />;
+    }
+
+    function App(){
+      const [tab,setTab] = useState('console');
+      const [cfg,setCfg] = useState(null);
+      const [lines,setLines] = useState([]);
+      const [stream,setStream] = useState('');
+      const [text,setText] = useState('');
+      const [emotion,setEmotion] = useState('calm');
+      const [timeline,setTimeline] = useState([]);
+      const trace = useTrace();
+
+      useEffect(()=>{
+        Aether.getConfig().then(setCfg);
+        Aether.onToken(t=>{ setStream(s=>s+t); setTimeline(tl=>[...tl, { ts: performance.now(), type:'tok', t }]); });
+        Aether.onVoice(m=>{ setLines(l=>[...l,{who:'Aether',text:m.say}]); setStream(''); setTimeline(tl=>[...tl,{ ts: performance.now(), type:'final', len: m.say.length }]); });
+        Aether.onThought(m=>{ setLines(l=>[...l,{who:'You',text:m.text}]); setTimeline(tl=>[...tl,{ ts: performance.now(), type:'user' }]); });
+        (async ()=>{ const st = await Aether.getEmotion(); setEmotion(st.state||'calm'); })();
+      }, []);
+
+      const send = async () => { if(!text.trim()) return; const v=text.trim(); setText(''); setStream(''); await Aether.sendToMain(v); };
+      const ask = async () => { if(!text.trim()) return; const v=text.trim(); setText(''); setStream(''); const r=await Aether.askLLM(v); setLines(l=>[...l,{who:'LLM',text:r.text}]); };
+
+      const setBackend = async b => { const next = await Aether.setConfig({ backend:b }); setCfg(next); };
+      const setMood = async m => { setEmotion((await Aether.setEmotion(m)).state); };
+
+      const startWakeSim = async () => { await Aether.wakeDetected(); };
+      const asrInject = async () => { const q = prompt('Simulate ASR text:'); if(q) await Aether.asrResult(q); };
+
+      return (
+        <div className="p-4 grid grid-cols-3 gap-4">
+          <div className="col-span-2 card">
+            <div className="flex items-center justify-between">
+              <div>
+                {['console','trace','avatar','timeline'].map(k=>(
+                  <button key={k} onClick={()=>setTab(k)} className="mr-2 border border-[#2a3454] px-3 py-2 rounded">{k}</button>
+                ))}
+              </div>
+              <div className="flex items-center gap-2">
+                <select value={cfg?.backend||'template'} onChange={e=>setBackend(e.target.value)}>
+                  <option value="template">template</option>
+                  <option value="echo">echo</option>
+                  <option value="openai">openai</option>
+                  <option value="ollama">ollama</option>
+                </select>
+                <select value={emotion} onChange={e=>setMood(e.target.value)}>
+                  <option>calm</option><option>curious</option><option>focused</option><option>excited</option>
+                </select>
+              </div>
+            </div>
+
+            {tab==='console' && <>
+              <div className="card mt-2 h-[520px] overflow-auto">
+                {lines.map((l,i)=>(<div key={i} className="py-1"><span className="opacity-60">{l.who}:</span> {l.text}</div>))}
+              </div>
+              <div className="mt-1 text-sm opacity-80 min-h-[24px]">{stream}</div>
+              <div className="mt-2 flex gap-2">
+                <input className="flex-1" value={text} onChange={e=>setText(e.target.value)} placeholder="Talk to Aether…" />
+                <button onClick={send}>Send</button>
+                <button onClick={ask}>Ask LLM</button>
+                <button onClick={startWakeSim}>Sim Wake</button>
+                <button onClick={asrInject}>Sim ASR</button>
+              </div>
+            </>}
+
+            {tab==='trace' && <div className="card mt-2 h-[560px] overflow-auto text-xs">
+              {trace.map((t,i)=>(<div key={i} className="py-0.5"><span className="opacity-60">{t.ts} · {t.type}:</span> {JSON.stringify(t.data)}</div>))}
+            </div>}
+
+            {tab==='avatar' && <div className="mt-2"><WebGPUAvatar emotion={emotion}/></div>}
+
+            {tab==='timeline' && <div className="card mt-2 h-[560px] overflow-auto text-xs">
+              {timeline.map((x,i)=>(<div key={i}>{Math.round(x.ts)}ms · {x.type} {x.t?('“'+x.t.replace(/\\s/g,' ')+'”'):''}</div>))}
+            </div>}
+          </div>
+
+          <div className="card">
+            <h3 className="text-lg font-semibold">Voice & Tools</h3>
+            <div className="text-sm opacity-80">Wake word: “Aether” (Porcupine ready)</div>
+            <div className="mt-2 flex gap-2">
+              <button onClick={()=>Aether.execTool('write_file',{path:'data/status.txt', text:'phase 6.1'})}>Write status</button>
+              <button onClick={()=>Aether.execTool('fetch_url',{url:'https://example.com'})}>Fetch example</button>
+            </div>
+            <div className="mt-4 text-sm opacity-80">Memory Quick Search</div>
+            <div className="mt-1 flex gap-2">
+              <input id="mq" className="flex-1" placeholder="query…"/>
+              <button onClick={async ()=>{ const q=document.getElementById('mq').value||''; const hits=await Aether.searchMemory(q); alert(hits.length+' hits'); }}>Go</button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+  </script>
+</body>
+</html>
